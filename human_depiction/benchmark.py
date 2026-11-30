@@ -10,7 +10,6 @@ from pathlib import Path
 
 import numpy as np
 
-from .model import METADATA
 from .predict import Classifier, add_model_arguments, load_policy, read_rgb
 
 
@@ -40,7 +39,7 @@ def main():
         box = args.bbox or (width // 4, height // 5, width * 3 // 4, height * 4 // 5)
         policy = load_policy(args.config)
         start = time.perf_counter()
-        classifier = Classifier(args.model, policy, args.threads)
+        classifier = Classifier(args.model, policy, args.threads, args.metadata)
         ready = time.perf_counter()
         result = classifier.predict(image, box)
         cold = time.perf_counter()
@@ -54,7 +53,7 @@ def main():
                 raise ValueError(f"Benchmark prediction failed: {result['reason']}")
             samples.append((time.perf_counter() - start_run) * 1000)
         print(json.dumps({
-            "model_version": METADATA["model_version"], "model_file_bytes": args.model.stat().st_size,
+            "model_version": classifier.metadata["model_version"], "model_file_bytes": args.model.stat().st_size,
             "device_cpu": cpu_name(), "os": platform.platform(), "python": platform.python_version(),
             "litert": version("ai-edge-litert"), "threads": args.threads, "batch": 1,
             "runs": args.runs, "image_dimensions": [width, height], "synthetic_input": args.image is None,
@@ -62,7 +61,7 @@ def main():
             "interpreter_setup_ms": (ready - start) * 1000, "cold_first_crop_ms": (cold - ready) * 1000,
             "warm_median_ms": statistics.median(samples), "warm_p95_ms": float(np.percentile(samples, 95)),
         }, indent=2))
-    except (OSError, ImportError, RuntimeError, TypeError, ValueError) as error:
+    except (OSError, ImportError, KeyError, RuntimeError, TypeError, ValueError) as error:
         parser.exit(2, f"{error}\n")
 
 
