@@ -18,7 +18,7 @@ class CropTests(unittest.TestCase):
         crop, reason = crop_subject(image, box, CropPolicy())
         self.assertIsNone(reason)
         self.assertEqual(crop.shape, (20, 8, 3))
-        resized = resize_crop(crop, CropPolicy())
+        resized = resize_crop(crop, CropPolicy(padding_rgb=[128, 128, 128]))
         self.assertEqual(resized.shape, (224, 224, 3))
         np.testing.assert_array_equal(resized[112, 0], [128, 128, 128])
         np.testing.assert_array_equal(resized[112, 112], [255, 255, 255])
