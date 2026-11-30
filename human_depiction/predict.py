@@ -10,7 +10,7 @@ from threading import Lock
 import numpy as np
 from PIL import Image, ImageOps
 
-from .model import DEFAULT_MODEL, METADATA, WakeVision, download_model
+from .model import DEFAULT_MODEL, METADATA, QuantizedClassifier, download_model
 
 SIZE = METADATA["input_shape"][1]
 CONFIG = Path(__file__).with_name("config.json")
@@ -32,6 +32,7 @@ class CropPolicy:
             raise ValueError("Unknown resize method")
         if len(self.padding_rgb) != 3 or any(type(x) is not int or not 0 <= x <= 255 for x in self.padding_rgb):
             raise ValueError("padding_rgb must contain three RGB integers")
+        object.__setattr__(self, "padding_rgb", tuple(self.padding_rgb))
         if not 0 <= self.physical_threshold < 0.5 <= self.depicted_threshold <= 1:
             raise ValueError("Expected 0 <= physical threshold < 0.5 <= depicted threshold <= 1")
         if self.min_target_side is not None and (
@@ -50,8 +51,6 @@ class CropPolicy:
 def load_policy(path=CONFIG, **overrides):
     values = json.loads(path.read_text(encoding="utf-8"))
     values.update({key: value for key, value in overrides.items() if value is not None})
-    if "padding_rgb" in values:
-        values["padding_rgb"] = tuple(values["padding_rgb"])
     return CropPolicy(**values)
 
 
@@ -128,11 +127,21 @@ def resize_crop(crop, policy):
 
 
 class Classifier:
-    def __init__(self, path=DEFAULT_MODEL, policy=None, threads=1):
+    def __init__(self, path=DEFAULT_MODEL, policy=None, threads=1, metadata_path=None):
         if type(threads) is not int or threads < 1:
             raise ValueError("threads must be a positive integer")
         self.policy = load_policy() if policy is None else policy
-        self.model = WakeVision(Path(path), threads)
+        self.metadata = METADATA if metadata_path is None else json.loads(
+            Path(metadata_path).read_text(encoding="utf-8")
+        )
+        model_crop = self.metadata.get("crop")
+        if model_crop and (
+            self.policy.expansion != model_crop["expansion"]
+            or self.policy.resize != model_crop["resize"]
+            or tuple(self.policy.padding_rgb) != tuple(model_crop["padding_rgb"])
+        ):
+            raise ValueError("Use the crop geometry recorded in the adapted model metadata")
+        self.model = QuantizedClassifier(Path(path), threads, self.metadata)
         self.lock = Lock()
 
     def predict(self, image, bbox, *, known_out_of_scope=False):
@@ -142,7 +151,7 @@ class Classifier:
             "bbox_xyxy": list(box) if box is not None else None,
             "label": "uncertain",
             "p_depicted": None,
-            "model_version": METADATA["model_version"],
+            "model_version": self.metadata["model_version"],
             "reason": None,
         }
         if not (
@@ -168,6 +177,7 @@ class Classifier:
 
 def add_model_arguments(parser):
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
+    parser.add_argument("--metadata", type=Path, help="Tensor metadata for an adapted model")
     parser.add_argument("--config", type=Path, default=CONFIG)
     parser.add_argument("--threads", type=int, default=1)
 
@@ -189,6 +199,8 @@ def main():
     args = parser.parse_args()
     try:
         if args.fetch_model:
+            if args.metadata is not None:
+                parser.error("--fetch-model fetches only the official baseline")
             download_model(args.model)
             if args.image is None:
                 print(args.model)
@@ -203,10 +215,10 @@ def main():
             height, width = image.shape[:2] if image is not None else (0, 0)
             args.bbox = [(0, 0, width, height)]
         policy = load_policy(args.config, resize=args.resize, expansion=args.expansion)
-        classifier = Classifier(args.model, policy, args.threads)
+        classifier = Classifier(args.model, policy, args.threads, args.metadata)
         results = [classifier.predict(image, box) for box in args.bbox]
         print(json.dumps(results[0] if len(results) == 1 else results, indent=2))
-    except (OSError, ImportError, RuntimeError, TypeError, ValueError) as error:
+    except (OSError, ImportError, KeyError, RuntimeError, TypeError, ValueError) as error:
         parser.exit(2, f"{error}\n")
 
 
