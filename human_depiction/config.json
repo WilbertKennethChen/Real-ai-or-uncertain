@@ -1,0 +1,8 @@
+{
+  "expansion": 1.5,
+  "resize": "letterbox",
+  "padding_rgb": [128, 128, 128],
+  "physical_threshold": 0.30,
+  "depicted_threshold": 0.90,
+  "min_target_side": null
+}
