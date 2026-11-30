@@ -1,0 +1,16 @@
+{
+  "model_version": "wake-vision-quality-mobilenetv2-025",
+  "filename": "wv_quality_mobilenetv2.tflite",
+  "source_url": "https://raw.githubusercontent.com/harvard-edge/Wake_Vision/b5938856eb837dcf8514218b5180e4823b8f00f1/model_zoo/wv_quality_mobilenetv2.tflite",
+  "sha256": "865e1b04e0c8fadb7c2f21cf6911fb100467aac638f0b4815008ff84c41d6bd1",
+  "input_shape": [1, 224, 224, 3],
+  "input_dtype": "uint8",
+  "input_domain": "rgb_0_255",
+  "input_quantization": [1.0, 0],
+  "output_shape": [1, 2],
+  "output_dtype": "uint8",
+  "output_quantization": [0.00390625, 0],
+  "output_kind": "softmax",
+  "no_person_index": 0,
+  "person_index": 1
+}
