@@ -11,7 +11,6 @@ from pathlib import Path
 
 from PIL import Image
 
-from .model import METADATA
 from .predict import Classifier, add_crop_arguments, add_model_arguments, load_policy, parse_box, read_rgb
 
 LABELS = ("physical", "depicted")
@@ -211,11 +210,11 @@ def main():
     try:
         policy = load_policy(args.config, resize=args.resize, expansion=args.expansion)
         subjects = load_manifest(args.manifest, args.split)
-        classifier = Classifier(args.model, policy, args.threads)
+        classifier = Classifier(args.model, policy, args.threads, args.metadata)
         rows = score_subjects(classifier, subjects)
         report = dict(
-            split=args.split, policy=asdict(policy), model_version=METADATA["model_version"],
-            model_sha256=METADATA["sha256"],
+            split=args.split, policy=asdict(policy), model_version=classifier.metadata["model_version"],
+            model_sha256=classifier.metadata["sha256"],
             manifest_sha256=hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
             **build_report(rows, policy),
         )
@@ -235,7 +234,7 @@ def main():
             print(args.output)
         else:
             print(json.dumps(report, indent=2))
-    except (OSError, ImportError, RuntimeError, TypeError, ValueError) as error:
+    except (OSError, ImportError, KeyError, RuntimeError, TypeError, ValueError) as error:
         parser.exit(2, f"{error}\n")
 
 
