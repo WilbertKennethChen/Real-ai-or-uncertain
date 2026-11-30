@@ -4,6 +4,8 @@ CS4602 final project. Given an image, a binary classifier produces an AI score. 
 
 See [Datasets](DATASETS.md) for download links and the proposed generator split.
 
+For the offline subject-level physical-versus-depicted classifier, see [Human Depiction](human_depiction/README.md).
+
 ## Run the evaluator
 
 The evaluator uses the Python 3.10+ standard library. Export a CSV with one row per image and these columns:
