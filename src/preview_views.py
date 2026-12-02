@@ -18,6 +18,37 @@ PATCH_COLORS = (
 )
 
 
+def demo_document() -> Image.Image:
+    """Make a fictional checkout sheet with one colored reference digit."""
+    image = Image.new("RGB", (640, 480), "#DCE4EC")
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((16, 14, 624, 466), radius=6, fill="#FAFAF5", outline="#BAC4CD")
+    ink, muted, accent = "#17283D", "#526379", "#176553"
+    small = ImageFont.load_default(size=15)
+    regular = ImageFont.load_default(size=21)
+
+    draw.text((39, 37), "CHECKOUT SHEET", font=ImageFont.load_default(size=33), fill=ink)
+    draw.text((39, 82), "Fictional equipment checkout", font=regular, fill=muted)
+    draw.rounded_rectangle((38, 135, 602, 176), radius=5, fill="#ECF3EE")
+    draw.text((51, 143), "Equipment", font=regular, fill=accent)
+    draw.text((588, 143), "Quantity", font=regular, fill=accent, anchor="ra")
+
+    items = (("USB-C charger", "1"), ("HDMI cable", "2"), ("Camera stand", "1"), ("Portable light", "1"))
+    for index, (name, count) in enumerate(items):
+        y = 192 + 48 * index
+        draw.text((51, y), name, font=regular, fill=ink)
+        draw.text((588, y), count, font=regular, fill=ink, anchor="ra")
+        draw.line((38, y + 32, 602, y + 32), fill="#D7DFE5")
+
+    draw.text((39, 432), "DEMO DOCUMENT", font=small, fill=muted)
+    reference_font = ImageFont.load_default(size=20)
+    digit_right = 593
+    digit_width = draw.textlength("8", font=reference_font)
+    draw.text((digit_right - digit_width, 426), "Ref. 731", font=reference_font, fill=ink, anchor="ra")
+    draw.text((digit_right, 426), "8", font=reference_font, fill="#BE182D", anchor="ra")
+    return image
+
+
 def draw_preview(image: Image.Image) -> Image.Image:
     """Mark crop positions on the source and show the model inputs below."""
     whole = build_global_view(image)
@@ -70,11 +101,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group()
     source.add_argument("--image", type=Path, help="A still JPEG, PNG or WebP to preview")
-    source.add_argument("--fixture", type=int, choices=range(1, 6), help="Show a test image, default: 3")
+    source.add_argument("--fixture", type=int, choices=range(1, 6), help="Use a blank crop-test image instead of the demo document")
     parser.add_argument("--output", type=Path, default=Path("outputs/member3/patch-preview.png"))
     args = parser.parse_args()
-    image_source = args.image if args.image is not None else fixture_images()[(args.fixture or 3) - 1].source
-    preview = draw_preview(decode_image(image_source))
+    if args.image is not None:
+        image = decode_image(args.image)
+    elif args.fixture is not None:
+        image = decode_image(fixture_images()[args.fixture - 1].source)
+    else:
+        image = demo_document()
+    preview = draw_preview(image)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     preview.save(args.output)
     print(f"Saved patch preview to {args.output}")
