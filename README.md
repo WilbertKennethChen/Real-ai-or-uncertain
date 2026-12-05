@@ -2,7 +2,32 @@
 
 CS4602 final project. Given an image, a binary classifier produces an AI score. A decision policy uses that score to return **Real**, **AI**, or **Uncertain**. The experiment measures how many false AI accusations the policy prevents, how many images it leaves unresolved, and how its behavior changes on generators held out from development.
 
-## Run the evaluator
+## Decision policy for `scores.jsonl`
+
+Run from the repo root with Python 3.10 or later. Both commands use the standard library. The second command can also take a separate JSONL file containing only the holdout rows.
+
+```bash
+python -m src.evaluate select outputs/scores.jsonl --policy outputs/policy.json
+python -m src.evaluate evaluate outputs/scores.jsonl --policy outputs/policy.json --report reports/evaluation.json --decisions outputs/decisions.jsonl
+```
+
+`select` uses only `val` to rank pairs on a 0.05 grid with `0 <= t_pass < 0.50 <= t_flag <= 1`. It minimizes false AI accusations first, maximizes the number of AI images flagged, minimizes the number of AI images passed, and then minimizes review workload. Remaining ties favor a lower pass threshold and a higher flag threshold. The saved policy records the selected thresholds, validation metrics, and score provenance. Use a new policy filename for each selection run.
+
+`evaluate` applies those thresholds to `test` and `external` and compares them with the forced-choice policy at 0.50. False AI accusation rate uses all genuine images. AI recall uses all AI images, including those sent for review. Review workload uses all images, and `review_reasons` shows what sent them to review. The optional decisions file preserves the original holdout fields and adds `policy_version`, `decision`, and `reason`.
+
+The saved policy stores the validation group IDs so evaluation can reject a `group_id` shared between any pair of `val`, `test`, and `external`, even when the holdout scores are in a separate file. The report lists the splits checked. For an older policy file without validation group IDs, only `test` and `external` can be checked.
+
+The evaluator reads Member 5's `score_calibrated` with its `calibration_status` when present. On base-only rows it uses the sigmoid of the maximum global or local logit. Use the same model version and score calibration across splits. The evaluator also accepts positive integer `width` and `height` on score rows or from `--manifest data/manifest.csv`, joined by `image_id`. Supply the manifest to both commands when dimensions come from it. A short side below 128 pixels or a score row marked `known_out_of_scope: true` forces review. At the thresholds themselves, `score <= t_pass` passes and `score >= t_flag` flags.
+
+### Synthetic CPU smoke test
+
+```bash
+python -m unittest discover -s tests -p test_member6_policy.py
+python -m src.evaluate select tests/fixtures/member6_scores.jsonl --policy outputs/smoke_policy.json
+python -m src.evaluate evaluate tests/fixtures/member6_scores.jsonl --policy outputs/smoke_policy.json --report outputs/smoke_evaluation.json --decisions outputs/smoke_decisions.jsonl
+```
+
+## Run the CSV starter
 
 The evaluator uses the Python 3.10+ standard library. Export a CSV with one row per image and these columns:
 
