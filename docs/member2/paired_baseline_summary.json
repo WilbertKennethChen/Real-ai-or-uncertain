@@ -1,0 +1,21 @@
+{
+  "images": 778,
+  "pairs": 389,
+  "held_pairs": 23,
+  "subtypes": {
+    "edited_document": 257,
+    "genuine_scan": 257,
+    "edited_photo": 132,
+    "genuine_photo": 132
+  },
+  "splits": {
+    "train": 550,
+    "val": 116,
+    "test": 112
+  },
+  "registered_group_leakage": 0,
+  "exact_hash_duplicates": 0,
+  "individual_rights_cleared": false,
+  "mask_supervision_approved": false,
+  "redistribution_cleared": false
+}
