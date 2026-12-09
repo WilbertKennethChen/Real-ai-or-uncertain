@@ -204,6 +204,16 @@ def test_two_stage_training_dry_run(tmp_path: Path) -> None:
     records = read_scores_jsonl(scores_path)
     assert len(records) == 12
 
+    # Verify Member 3's load_cpu_checkpoint (weights_only=True) loads best_model.pth cleanly
+    from src.benchmark_views import load_cpu_checkpoint
+    import numpy as np
+
+    scorer, _ = load_cpu_checkpoint(best_ckpt, threads=1)
+    dummy_np = np.zeros((2, 3, 224, 224), dtype=np.float32)
+    out = scorer(dummy_np)
+    assert out.shape == (2, 1)
+    assert np.isfinite(out).all()
+
 
 # ---------------------------------------------------------------------------
 # 4. src/export.py tests (FP32 ONNX, parity, INT8 QDQ scaffold)

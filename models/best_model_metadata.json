@@ -1,0 +1,65 @@
+{
+  "checkpoint": "models/best_model.pth",
+  "sha256": "095f4fdc3e1fc427c2523544dc08c22ebd9d5dd71acb40d397e3ea15f8dc86c6",
+  "stage": "partial_finetune",
+  "model_version": "mobilenetv3_small_v1",
+  "config": {
+    "seed": 42,
+    "batch_size": 32,
+    "stage1_lr": 0.001,
+    "stage1_weight_decay": 0.0001,
+    "stage1_max_epochs": 5,
+    "stage2_lr": 0.0001,
+    "stage2_weight_decay": 0.0001,
+    "stage2_max_epochs": 20,
+    "stage2_patience": 5,
+    "num_workers": 4,
+    "pretrained": true,
+    "run_id": "paired_baseline_v1",
+    "model_version": "mobilenetv3_small_v1",
+    "manifest_version": "94692e00120ac24f75bf49c112f36c2f1462662918b01d4514a1acc44c3bd5c3",
+    "output_dir": "models"
+  },
+  "metrics": {
+    "epochs_trained": 6,
+    "best_epoch": 1,
+    "best_val_balanced_accuracy": 0.5,
+    "wall_clock_seconds": 138.0661,
+    "early_stopped": true,
+    "patience": 5,
+    "trainable_parameters": 1236513,
+    "source_head_only_checkpoint": "models/head_only.pth",
+    "history": [
+      {
+        "epoch": 1,
+        "train_loss": 0.7226570099050349,
+        "val_balanced_accuracy": 0.5
+      },
+      {
+        "epoch": 2,
+        "train_loss": 0.7108624055168845,
+        "val_balanced_accuracy": 0.5
+      },
+      {
+        "epoch": 3,
+        "train_loss": 0.70743037592281,
+        "val_balanced_accuracy": 0.5
+      },
+      {
+        "epoch": 4,
+        "train_loss": 0.7027211119911887,
+        "val_balanced_accuracy": 0.5
+      },
+      {
+        "epoch": 5,
+        "train_loss": 0.6990151739120484,
+        "val_balanced_accuracy": 0.5
+      },
+      {
+        "epoch": 6,
+        "train_loss": 0.7096533705971457,
+        "val_balanced_accuracy": 0.5
+      }
+    ]
+  }
+}

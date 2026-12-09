@@ -572,24 +572,63 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Member 1 two-stage MobileNetV3-Small training script."
     )
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument(
         "--dry-run",
         action="store_true",
         help="Run the full Stage 1 + Stage 2 pipeline on synthetic dummy tensors.",
     )
+    mode.add_argument(
+        "--manifest",
+        type=Path,
+        help="Path to Member 2's manifest.csv containing train and val splits.",
+    )
+    parser.add_argument(
+        "--data-root",
+        type=Path,
+        default=Path("."),
+        help="Dataset root directory that manifest relative_path entries resolve against.",
+    )
+    parser.add_argument(
+        "--include-local",
+        action="store_true",
+        help="Include local grid views for non-edited images during training (default: global-only baseline).",
+    )
+    parser.add_argument(
+        "--sampling-mode",
+        choices=("none", "reference", "source_balanced"),
+        default="none",
+        help="Optional Member 2 SampledViewDataset mode ('none' uses ViewDataset directly).",
+    )
+    parser.add_argument(
+        "--num-samples",
+        type=int,
+        default=None,
+        help="Sampling budget per epoch when --sampling-mode is not 'none' (defaults to len(ViewDataset)).",
+    )
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--batch-size", type=int, default=32)
+    parser.add_argument("--num-workers", type=int, default=0)
     parser.add_argument("--stage1-epochs", type=int, default=5)
     parser.add_argument("--stage2-epochs", type=int, default=20)
     parser.add_argument("--patience", type=int, default=5)
     parser.add_argument("--num-dummy-views", type=int, default=64)
     parser.add_argument("--num-dummy-val-images", type=int, default=24)
+    parser.add_argument("--run-id", type=str, default=None)
+    parser.add_argument("--model-version", type=str, default="mobilenetv3_small_v1")
+    parser.add_argument("--manifest-version", type=str, default=None)
     parser.add_argument("--output-dir", type=Path, default=Path("models"))
     parser.add_argument(
         "--scores-out",
         type=Path,
         default=None,
-        help="Optional path to write validation predictions as scores.jsonl.",
+        help="Optional path to write best_model validation predictions as scores.jsonl.",
+    )
+    parser.add_argument(
+        "--head-scores-out",
+        type=Path,
+        default=None,
+        help="Optional path to write Stage 1 head_only validation predictions as scores.jsonl.",
     )
     parser.add_argument(
         "--no-pretrained",
@@ -605,26 +644,71 @@ def main(argv: Sequence[str] | None = None) -> None:
         level=logging.INFO, format="%(asctime)s | %(levelname)s | %(message)s"
     )
     args = parse_args(argv)
-    if not args.dry_run:
-        raise SystemExit(
-            "Real dataset mode awaits Member 2's manifest (src/dataset.py) and Member 3's cropper. "
-            "Pass --dry-run to execute the synthetic end-to-end training verification."
+
+    if args.dry_run:
+        run_id = args.run_id or "dry_run_v1"
+        manifest_version = args.manifest_version or "dummy_v0"
+        train_dataset: Dataset = SyntheticViewDataset(
+            num_views=args.num_dummy_views, seed=args.seed
+        )
+        val_samples = build_synthetic_image_eval_samples(
+            num_images=args.num_dummy_val_images, seed=args.seed + 1000
+        )
+    else:
+        from src.dataset import ViewDataset, build_eval_samples
+        from src.sampler import SampledViewDataset
+
+        run_id = args.run_id or "paired_baseline_v1"
+        manifest_version = args.manifest_version or compute_file_sha256(args.manifest)
+        base_dataset = ViewDataset(
+            manifest_path=args.manifest,
+            root=args.data_root,
+            include_local=args.include_local,
+        )
+        if args.sampling_mode == "none":
+            train_dataset = base_dataset
+        else:
+            budget = args.num_samples or len(base_dataset)
+            train_dataset = SampledViewDataset(
+                base_dataset,
+                num_samples=budget,
+                mode=args.sampling_mode,
+                seed=args.seed,
+            )
+            logger.info(
+                "Using SampledViewDataset(mode=%s, num_samples=%d): %s",
+                args.sampling_mode,
+                budget,
+                train_dataset.exposure_summary(),
+            )
+        val_samples = build_eval_samples(
+            manifest_path=args.manifest,
+            root=args.data_root,
+            split="val",
+        )
+        if not val_samples:
+            raise SystemExit(
+                f"Manifest {args.manifest} contains no accepted 'val' split images."
+            )
+        logger.info(
+            "Loaded %d training views and %d validation images from %s",
+            len(train_dataset),
+            len(val_samples),
+            args.manifest,
         )
 
     config = TrainConfig(
         seed=args.seed,
         batch_size=args.batch_size,
+        num_workers=args.num_workers,
         stage1_max_epochs=args.stage1_epochs,
         stage2_max_epochs=args.stage2_epochs,
         stage2_patience=args.patience,
         pretrained=not args.no_pretrained,
+        run_id=run_id,
+        model_version=args.model_version,
+        manifest_version=manifest_version,
         output_dir=str(args.output_dir),
-    )
-    train_dataset = SyntheticViewDataset(
-        num_views=args.num_dummy_views, seed=config.seed
-    )
-    val_samples = build_synthetic_image_eval_samples(
-        num_images=args.num_dummy_val_images, seed=config.seed + 1000
     )
     device = torch.device("cpu") if args.cpu else None
     result = run_two_stage_training(
@@ -634,6 +718,31 @@ def main(argv: Sequence[str] | None = None) -> None:
         scores_output_path=args.scores_out,
         device=device,
     )
+
+    if args.head_scores_out is not None:
+        eval_device = device or torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        head_model, _ = load_checkpoint(
+            result["stage1"]["checkpoint"], map_location=eval_device, pretrained=False
+        )
+        head_model.to(eval_device)
+        _, head_records = evaluate_images(
+            head_model,
+            val_samples,
+            device=eval_device,
+            batch_size=config.batch_size,
+            run_id=f"{config.run_id}_head_only",
+            model_version=f"{config.model_version}_head_only",
+            manifest_version=config.manifest_version,
+        )
+        result["head_scores_jsonl"] = str(write_scores_jsonl(head_records, args.head_scores_out))
+        result["stage1_subtype_recalls"] = compute_subtype_recalls(head_records)
+
+    if args.scores_out is not None:
+        from src.scores import read_scores_jsonl
+
+        best_records = read_scores_jsonl(args.scores_out)
+        result["stage2_subtype_recalls"] = compute_subtype_recalls(best_records)
+
     print(json.dumps(result, indent=2))
 
 
