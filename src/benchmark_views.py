@@ -87,32 +87,43 @@ def run_comparison(samples: list[Submission], scorer: Scorer, *, warmup: int) ->
 def load_validation_manifest(path: Path, data_root: Path) -> list[Submission]:
     samples = []
     seen_ids = set()
+    data_root = data_root.resolve()
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.DictReader(stream)
-        required = {"image_id", "image_path", "group_id", "split", "label", "subtype"}
-        missing = required - set(reader.fieldnames or ())
+        columns = set(reader.fieldnames or ())
+        required = {"image_id", "group_id", "split", "label", "subtype"}
+        if "relative_path" in columns or "image_path" not in columns:
+            path_column, validation_split = "relative_path", "val"
+            required.add("audit_status")
+        else:
+            path_column, validation_split = "image_path", "validation"
+        required.add(path_column)
+        missing = required - columns
         if missing:
             raise ValueError(f"Missing manifest columns: {', '.join(sorted(missing))}")
         for row in reader:
-            if row["split"] != "validation":
+            if row["split"] != validation_split or row.get("audit_status", "accepted") != "accepted":
                 continue
             image_id = row["image_id"]
             if not image_id or image_id in seen_ids:
                 raise ValueError(f"Missing or repeated validation image_id: {image_id!r}")
             if row["label"] not in ("0", "1"):
                 raise ValueError(f"{image_id}: validation label must be 0 or 1")
-            relative_path = Path(row["image_path"] or "")
-            if not relative_path.parts or relative_path.is_absolute() or ".." in relative_path.parts:
+            relative_path = Path(row[path_column] or "")
+            if not relative_path.parts or relative_path.anchor or ".." in relative_path.parts:
                 raise ValueError(f"{image_id}: expected a path relative to the dataset root")
+            image_path = (data_root / relative_path).resolve()
+            if not image_path.is_relative_to(data_root):
+                raise ValueError(f"{image_id}: image path resolves outside the dataset root")
             seen_ids.add(image_id)
-            samples.append(Submission(image_id, data_root / relative_path, {
+            samples.append(Submission(image_id, image_path, {
                 "group_id": row["group_id"],
                 "split": row["split"],
                 "label": int(row["label"]),
                 "subtype": row["subtype"],
             }))
     if not samples:
-        raise ValueError("The manifest contains no validation images")
+        raise ValueError("The manifest contains no accepted validation images")
     return samples
 
 
@@ -128,6 +139,16 @@ def fixture_images() -> list[Submission]:
     return samples
 
 
+def _model_weights(checkpoint: dict) -> dict:
+    """Read Member 1's wrapper and map its backbone keys to TorchVision keys."""
+    weights = checkpoint.get("state_dict", checkpoint.get("model_state_dict", checkpoint))
+    if not isinstance(weights, dict) or not weights or not all(isinstance(key, str) for key in weights):
+        raise ValueError("Expected a non-empty model state dict with string keys")
+    if all(key.startswith("backbone.") for key in weights):
+        return {key.removeprefix("backbone."): value for key, value in weights.items()}
+    return weights
+
+
 def load_cpu_checkpoint(path: Path, threads: int) -> tuple[Scorer, str]:
     import torch
     from torchvision.models import mobilenet_v3_small
@@ -136,9 +157,9 @@ def load_cpu_checkpoint(path: Path, threads: int) -> tuple[Scorer, str]:
     model = mobilenet_v3_small(weights=None)
     model.classifier[-1] = torch.nn.Linear(model.classifier[-1].in_features, 1)
     checkpoint = torch.load(path, map_location="cpu", weights_only=True)
-    if isinstance(checkpoint, dict) and "model_state_dict" in checkpoint:
-        checkpoint = checkpoint["model_state_dict"]
-    model.load_state_dict(checkpoint)
+    if not isinstance(checkpoint, dict):
+        raise ValueError("Expected a PyTorch state-dict checkpoint")
+    model.load_state_dict(_model_weights(checkpoint))
     model.eval()
 
     @torch.inference_mode()
