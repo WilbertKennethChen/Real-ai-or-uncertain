@@ -2,6 +2,8 @@
 
 CS4602 final project. Given an image, a binary classifier produces an AI score. A decision policy uses that score to return **Real**, **AI**, or **Uncertain**. The experiment measures how many false AI accusations the policy prevents, how many images it leaves unresolved, and how its behavior changes on generators held out from development.
 
+For the whole-image versus patch experiment, see the [Member 3 benchmark README](docs/member3/README.md).
+
 ## Run the evaluator
 
 The evaluator uses the Python 3.10+ standard library. Export a CSV with one row per image and these columns:
