@@ -4,14 +4,9 @@ Member 3 checks whether local image patches help the same MobileNetV3-Small chec
 
 ## Results available on this branch
 
-The Windows smoke test timed five generated images after warming up on two. It used a simple fixture scorer.
+The [validation report](results/README.md) includes the comparison table, chart, failure inspection, and [116 paired predictions](results/scores.jsonl). At a raw logit cutoff of zero, patches caught 13 more edits and added 12 genuine false positives. Median CPU latency rose from 90.98 ms to 149.40 ms.
 
-| Mode | Median latency | p95 latency |
-| --- | ---: | ---: |
-| Whole image only | 2.64 ms | 7.29 ms |
-| Whole image plus patches | 8.06 ms | 16.82 ms |
-
-These timings verify the benchmark pipeline on the Windows laptop. Trained-model accuracy and latency are pending the validation run.
+The initial Windows smoke test used five generated images and a fixture scorer. Its median times were 2.64 ms for whole-image mode and 8.06 ms with patches.
 
 ## Run the benchmark
 
@@ -37,13 +32,13 @@ The preview image is written to `outputs/member3/patch-preview.png`.
 
 For the validation run, get these files from the team:
 
-- **Member 1** provides the MobileNetV3-Small checkpoint from training on the agreed training split.
+- **Member 1’s** MobileNetV3-Small checkpoint is included at `models/best_model.pth`.
 - **Member 2** provides the manifest and accepted `val` images, with the directory layout from `relative_path` preserved. The complete paired baseline includes 116 validation images.
 
-This command assumes `relative_path` is relative to `data` and the checkpoint is at `models/best_model.pth`. Set the arguments to the corresponding paths on your machine.
+For the same layout as the recorded run, extract Member 2’s archive under `data/member2/`, keeping its `data/` and `reports/` folders together. Adjust the arguments if you extracted it elsewhere.
 
 ```sh
-python -m src.benchmark_views --manifest data/manifest.csv --data-root data --checkpoint models/best_model.pth
+python -m src.benchmark_views --manifest data/member2/reports/member2_final/final_paired_baseline/manifest.csv --data-root data/member2 --checkpoint models/best_model.pth
 ```
 
 The default settings use one PyTorch CPU thread and warm up both modes on up to 20 images before timing the full validation set.
@@ -57,4 +52,4 @@ The default settings use one PyTorch CPU thread and warm up both modes on up to 
 
 Use `global_only_logit` for whole-image-only scoring and `image_logit` for whole-image-plus-patches scoring. The output also records the manifest and checkpoint hashes to identify the exact inputs. After applying the team's agreed decision policy, compare edited-photo recall, edited-document recall, genuine false flags, and latency.
 
-Git ignores `outputs/`. Share the two validation output files in the team's shared folder when the run is ready. Keep the private dataset and model files in team storage.
+Git ignores `outputs/`. The results linked above are a snapshot of the recorded run. Keep the source images and manifest in team storage.
