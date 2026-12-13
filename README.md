@@ -1,8 +1,16 @@
 # Real, AI, or Uncertain
 
+[Group 9 final strategy and review checklist](docs/FINAL_STRATEGY.md) · [Reproduce the decision policy results](docs/member6/README.md)
+
 CS4602 final project. Given an image, a binary classifier produces an AI score. A decision policy uses that score to return **Real**, **AI**, or **Uncertain**. The experiment measures how many false AI accusations the policy prevents, how many images it leaves unresolved, and how its behavior changes on generators held out from development.
 
 ## Decision policy for `scores.jsonl`
+
+For the matched review experiment, start with [Member 6 reproduction instructions](docs/member6/README.md).
+The first `--review-budget` is the primary validation target. Supply more targets to freeze
+a workload sweep in the same policy. Omitting this option keeps the conservative selector below.
+The evaluator now includes a seeded random control at the same realized review count.
+To evaluate just one available holdout, pass `--split test` or `--split external`.
 
 Run from the repo root with Python 3.10 or later. Both commands use the standard library. The second command can also take a separate JSONL file containing only the holdout rows.
 
@@ -11,7 +19,7 @@ python -m src.evaluate select outputs/scores.jsonl --policy outputs/policy.json
 python -m src.evaluate evaluate outputs/scores.jsonl --policy outputs/policy.json --report reports/evaluation.json --decisions outputs/decisions.jsonl
 ```
 
-`select` uses only `val` to rank pairs on a 0.05 grid with `0 <= t_pass < 0.50 <= t_flag <= 1`. It minimizes false AI accusations first, maximizes the number of AI images flagged, minimizes the number of AI images passed, and then minimizes review workload. Remaining ties favor a lower pass threshold and a higher flag threshold. The saved policy records the selected thresholds, validation metrics, and score provenance. Use a new policy filename for each selection run.
+Without `--review-budget`, `select` uses only `val` to rank pairs on a 0.05 grid with `0 <= t_pass < 0.50 <= t_flag <= 1`. It minimizes false AI accusations first, maximizes the number of AI images flagged, minimizes the number of AI images passed, and then minimizes review workload. Remaining ties favor a lower pass threshold and a higher flag threshold. The saved policy records the selected thresholds, validation metrics, and score provenance. Use a new policy filename for each selection run.
 
 `evaluate` applies those thresholds to `test` and `external` and compares them with the forced-choice policy at 0.50. False AI accusation rate uses all genuine images. AI recall uses all AI images, including those sent for review. Review workload uses all images, and `review_reasons` shows what sent them to review. The optional decisions file preserves the original holdout fields and adds `policy_version`, `decision`, and `reason`.
 
@@ -54,4 +62,4 @@ The numbers in this command are examples. With these settings, a score at or bel
 
 Coverage is the fraction of images given a Real or AI verdict. The false AI accusation rate uses **all real images** as its denominator. AI recall uses **all AI images**, so unresolved AI images still count against it. Error among verdicts uses only images with a Real or AI output. The Brier score measures the mean squared difference between the AI score and the binary label. Compare it on splits with similar class balance and inspect the reliability bins alongside it. Bins with few samples give weak evidence.
 
-This starter consumes model scores. Dataset selection, model training, and experiment results are still pending.
+The root CSV script is the legacy starter. Use `python -m src.evaluate` for the team's JSONL results.

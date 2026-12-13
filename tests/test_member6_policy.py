@@ -1,12 +1,18 @@
 import json
+import random
 import subprocess
 import sys
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from src.decision_policy import Thresholds, decide
-from src.evaluate import evaluate_holdouts, image_score, load_samples, select_thresholds
+from src.evaluate import (
+    apply_policy, budget_thresholds, compare_split, evaluate_holdouts, image_score,
+    load_samples, paired_diagnostics, select_thresholds,
+)
+from src.plot_policy import table_rows
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -135,6 +141,115 @@ class PolicyTests(unittest.TestCase):
         holdouts["external"][0].row["group_id"] = holdouts["test"][0].row["group_id"]
         with self.assertRaisesRegex(ValueError, "group_id 'gt1'.*test and external"):
             evaluate_holdouts(holdouts, policy)
+
+
+class ReviewBudgetTests(unittest.TestCase):
+    def setUp(self):
+        self.val = load_samples(FIXTURE, ("val",))["val"]
+
+    def test_nearest_budget_ties_and_exact_half(self):
+        rows = [replace(s, score=v) for s, v in zip(self.val, [0.5, 0.4, 0.6, 0, 1])]
+        for budget, expected in ((0, 0), (0.2, 1), (0.4, 1), (0.6, 3), (1, 3)):
+            band = budget_thresholds(rows, budget)
+            outcomes = [d for d, _ in apply_policy(rows, band)]
+            self.assertEqual(outcomes.count("review"), expected)
+            self.assertEqual(outcomes[0], "review" if expected else "flag")
+            self.assertEqual(outcomes[1] == "review", outcomes[2] == "review")
+            self.assertEqual(outcomes[-2:], ["pass", "flag"])
+
+    def test_separate_holdout_uses_realized_workload_without_refitting(self):
+        frozen = select_thresholds(self.val, [0.2, 0, 0.5])
+        test = [replace(s, score=0.5) for s in load_samples(FIXTURE, ("test",))["test"]]
+        report, _ = evaluate_holdouts({"test": test}, frozen, repeats=5)
+        self.assertEqual(report["group_overlap_checked_splits"], ["val", "test"])
+        result = report["splits"]["test"]
+        self.assertEqual(frozen["validation_metrics"]["review_count"], 1)
+        self.assertEqual(result["random_review"]["review_count"], len(test))
+        self.assertIsNone(result["random_review"]["selective_error"]["mean"])
+        self.assertIsNone(result["with_abstention"]["selective_error"])
+        self.assertEqual(result["with_abstention"]["ai_recall"], 0)
+        self.assertEqual(result["additional_points"][0]["with_abstention"]["review_count"], 1)
+        frozen["additional_points"][0]["t_pass"] = 0.1
+        with self.assertRaisesRegex(ValueError, "changed after selection"):
+            evaluate_holdouts({"test": test}, frozen)
+
+    def test_random_draws_against_explicit_review_sets(self):
+        rows = [replace(s, score=v) for s, v in zip(self.val, [0.99, 0.53, 0.2, 0.9, 0.7])]
+        rows[0] = replace(rows[0], short_side=120)
+        rows[-1] = replace(rows[-1], known_out_of_scope=True)
+        policy = select_thresholds(rows, [0.6])
+        result, decisions = compare_split(rows, policy, 100, 9)
+        self.assertEqual(result, compare_split(rows[::-1], policy, 100, 9)[0])
+        self.assertTrue(all(d["decision"] in ("review", d["forced_choice"]) for d in decisions))
+        actual = result["with_abstention"]
+        self.assertEqual((actual["review_count"], actual["ai_passed"], actual["ai_flagged"]), (3, 1, 1))
+        self.assertEqual(actual["review_effectiveness"], 1)
+        self.assertEqual(actual["selective_error"], 0.5)
+        control = result["random_review"]
+        self.assertEqual((control["mandatory_count"], control["discretionary_count"]), (2, 1))
+        rng = random.Random(9)
+        errors = []
+        for _ in range(100):
+            reviewed = {0, 4, *rng.sample([1, 2, 3], 1)}
+            errors.append(sum((s.score >= 0.5) != s.row["label"] for i, s in enumerate(rows)
+                              if i not in reviewed))
+        self.assertEqual(control["errors"]["mean"], sum(errors) / 100)
+        self.assertEqual(control["selective_error"]["mean"], sum(errors) / 200)
+        self.assertEqual(control["errors"]["p025"], sorted(errors)[2])
+        self.assertEqual(control["errors"]["p975"], sorted(errors)[97])
+
+    def test_no_genuine_denominator_and_no_discretionary_reviews(self):
+        policy = select_thresholds(self.val, [0])
+        external = [s for s in load_samples(FIXTURE, ("external",))["external"] if s.row["label"]]
+        report, _ = evaluate_holdouts({"external": external}, policy, repeats=10)
+        result = report["splits"]["external"]
+        self.assertIsNone(result["with_abstention"]["false_ai_accusation_rate"])
+        self.assertIsNone(result["random_review"]["false_ai_accusation_rate"]["mean"])
+        self.assertIsNone(result["random_review"]["review_effectiveness"]["mean"])
+
+    def test_rejects_wrong_split_budget_and_scoring_configuration(self):
+        test = load_samples(FIXTURE, ("test",))
+        with self.assertRaisesRegex(ValueError, "val rows only"):
+            select_thresholds(test["test"], [0.2])
+        for budgets in ([-0.1], [1.01], [float("nan")], [0, 0]):
+            with self.assertRaises(ValueError):
+                select_thresholds(self.val, budgets)
+        policy = select_thresholds(self.val, [0.2])
+        for field in ("model_version", "calibrator_a", "aggregation_rule"):
+            altered = [replace(s, row={**s.row, field: "changed"}) for s in test["test"]]
+            with self.assertRaisesRegex(ValueError, field):
+                evaluate_holdouts({"test": altered}, policy)
+        with self.assertRaisesRegex(ValueError, "calibration_status"):
+            evaluate_holdouts({"test": [replace(s, calibration_status="calibrated") for s in test["test"]]}, policy)
+
+    def test_paired_statistics_exclude_unmatched_and_generated(self):
+        self.val[3].row["group_id"] = self.val[0].row["group_id"]
+        self.val[2].row["group_id"] = self.val[1].row["group_id"]
+        self.val[3] = replace(self.val[3], score=self.val[0].score)
+        self.assertEqual(paired_diagnostics(self.val), {
+            "pairs": 1, "equal": 1, "same_verdict": 1, "edited_higher": 0, "genuine_higher": 0,
+        })
+
+    def test_cli_sweep_table_and_single_split(self):
+        with tempfile.TemporaryDirectory() as directory:
+            folder = Path(directory)
+            policy, report, decisions = folder / "policy.json", folder / "report.json", folder / "decisions.jsonl"
+            args = [FIXTURE, "--policy", policy, "--report", report, "--random-repeats", 20, "--seed", 7]
+            result = invoke("select", *args, "--review-budget", 0.2, 0, 0.5, "--decisions", decisions)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            val = json.loads(report.read_bytes())
+            self.assertTrue(val["exploratory"])
+            self.assertEqual(set(val["splits"]), {"val"})
+            self.assertEqual(len(decisions.read_text().splitlines()), len(self.val))
+            table = list(table_rows(val["splits"]["val"]))
+            self.assertEqual(len(table), 7)
+            self.assertEqual(sum(r["primary"] for r in table), 2)
+            for confidence, control in zip(table[1::2], table[2::2]):
+                self.assertEqual(confidence["review_count"], control["review_count"])
+                self.assertEqual(confidence["answered"], control["answered"])
+            result = invoke("evaluate", *args, "--split", "external")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(set(json.loads(report.read_bytes())["splits"]), {"external"})
 
 
 if __name__ == "__main__":
