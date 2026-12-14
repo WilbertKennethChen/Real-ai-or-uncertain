@@ -1,0 +1,7 @@
+subtype,rule,pairs,edit_higher,equal,edit_lower,genuine_false_positive,edit_true_positive,both_correct,both_wrong,same_winning_local_box,tied_same_local_box
+edited_document,whole,37,21,0,16,31,31,0,0,,
+edited_document,maximum,37,8,24,5,36,36,0,0,31,24
+edited_photo,whole,21,7,0,14,13,12,0,1,,
+edited_photo,maximum,21,4,12,5,20,20,0,0,15,12
+all,whole,58,28,0,30,44,43,0,1,,
+all,maximum,58,12,36,10,56,56,0,0,46,36
