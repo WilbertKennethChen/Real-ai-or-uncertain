@@ -85,6 +85,15 @@ def run_comparison(samples: list[Submission], scorer: Scorer, *, warmup: int) ->
 
 
 def load_validation_manifest(path: Path, data_root: Path) -> list[Submission]:
+    return load_manifest(path, data_root, "val")
+
+
+def load_manifest(path: Path, data_root: Path, split: str) -> list[Submission]:
+    if split not in ("val", "test", "external"):
+        raise ValueError("Choose val, test or external")
+    selected = split
+    group_splits = {}
+    id_splits = {}
     samples = []
     seen_ids = set()
     data_root = data_root.resolve()
@@ -93,22 +102,31 @@ def load_validation_manifest(path: Path, data_root: Path) -> list[Submission]:
         columns = set(reader.fieldnames or ())
         required = {"image_id", "group_id", "split", "label", "subtype"}
         if "relative_path" in columns or "image_path" not in columns:
-            path_column, validation_split = "relative_path", "val"
+            path_column = "relative_path"
             required.add("audit_status")
         else:
-            path_column, validation_split = "image_path", "validation"
+            if split != "val":
+                raise ValueError("Holdouts require relative_path and audit_status")
+            path_column, selected = "image_path", "validation"
         required.add(path_column)
         missing = required - columns
         if missing:
             raise ValueError(f"Missing manifest columns: {', '.join(sorted(missing))}")
         for row in reader:
-            if row["split"] != validation_split or row.get("audit_status", "accepted") != "accepted":
+            if row.get("audit_status", "accepted") != "accepted":
+                continue
+            if split != "val":
+                for field, index in (("group_id", group_splits), ("image_id", id_splits)):
+                    key = (row[field] or "").strip()
+                    if not key or index.setdefault(key, row["split"]) != row["split"]:
+                        raise ValueError(f"Missing {field} or overlap across splits: {key!r}")
+            if row["split"] != selected:
                 continue
             image_id = row["image_id"]
             if not image_id or image_id in seen_ids:
-                raise ValueError(f"Missing or repeated validation image_id: {image_id!r}")
+                raise ValueError(f"Missing or repeated {selected} image_id: {image_id!r}")
             if row["label"] not in ("0", "1"):
-                raise ValueError(f"{image_id}: validation label must be 0 or 1")
+                raise ValueError(f"{image_id}: {selected} label must be 0 or 1")
             relative_path = Path(row[path_column] or "")
             if not relative_path.parts or relative_path.anchor or ".." in relative_path.parts:
                 raise ValueError(f"{image_id}: expected a path relative to the dataset root")
@@ -123,7 +141,7 @@ def load_validation_manifest(path: Path, data_root: Path) -> list[Submission]:
                 "subtype": row["subtype"],
             }))
     if not samples:
-        raise ValueError("The manifest contains no accepted validation images")
+        raise ValueError(f"The manifest contains no accepted {selected} images")
     return samples
 
 
@@ -181,13 +199,23 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--smoke", action="store_true", help="Run generated images through a fixture scorer")
-    mode.add_argument("--manifest", type=Path, help="CSV manifest; only validation rows are read")
+    mode.add_argument("--manifest", type=Path, help="CSV manifest for one selected split")
+    parser.add_argument("--split", choices=("val", "test", "external"), default="val")
+    parser.add_argument("--expected-images", type=int, help="Check the accepted count before inference")
     parser.add_argument("--checkpoint", type=Path, help="Member 1's MobileNetV3-Small state dict")
     parser.add_argument("--data-root", type=Path, help="Defaults to the manifest directory")
     parser.add_argument("--warmup", type=int, help="Defaults to 2 for smoke mode and 20 otherwise")
     parser.add_argument("--threads", type=int, default=1, help="PyTorch CPU threads")
     parser.add_argument("--output-dir", type=Path, default=Path("outputs/member3"))
     args = parser.parse_args()
+    if args.smoke and (args.split != "val" or args.expected_images is not None):
+        parser.error("Smoke mode uses fixtures only")
+    if args.expected_images is not None and args.expected_images <= 0:
+        parser.error("--expected-images must be positive")
+    run_type = "smoke" if args.smoke else ("validation" if args.split == "val" else args.split)
+    report_dir = args.output_dir / run_type
+    if run_type in ("test", "external") and report_dir.exists():
+        parser.error("Choose a fresh --output-dir to preserve earlier holdout runs")
     if args.threads <= 0:
         parser.error("--threads must be positive")
     warmup = args.warmup if args.warmup is not None else (2 if args.smoke else 20)
@@ -196,7 +224,7 @@ def main() -> None:
 
     metadata = {
         "run_id": datetime.now(timezone.utc).isoformat(timespec="microseconds"),
-        "run_type": "smoke" if args.smoke else "validation",
+        "run_type": run_type,
         "cpu": platform.processor() or os.environ.get("PROCESSOR_IDENTIFIER") or platform.machine(),
         "os": platform.platform(),
         "python": platform.python_version(),
@@ -209,7 +237,9 @@ def main() -> None:
     else:
         if args.checkpoint is None:
             parser.error("--manifest requires --checkpoint")
-        samples = load_validation_manifest(args.manifest, args.data_root or args.manifest.parent)
+        samples = load_manifest(args.manifest, args.data_root or args.manifest.parent, args.split)
+        if args.expected_images is not None and len(samples) != args.expected_images:
+            parser.error(f"Expected {args.expected_images} accepted images, found {len(samples)}")
         scorer, version = load_cpu_checkpoint(args.checkpoint, args.threads)
         metadata.update({
             "pytorch": version,
@@ -219,8 +249,7 @@ def main() -> None:
         })
 
     rows, summary = run_comparison(samples, scorer, warmup=warmup)
-    report_dir = args.output_dir / metadata["run_type"]
-    report_dir.mkdir(parents=True, exist_ok=True)
+    report_dir.mkdir(parents=True, exist_ok=run_type in ("validation", "smoke"))
     output_rows = report_dir / "scores.jsonl"
     with output_rows.open("w", encoding="utf-8") as stream:
         for row in rows:

@@ -53,3 +53,21 @@ The default settings use one PyTorch CPU thread and warm up both modes on up to 
 Use `global_only_logit` for whole-image-only scoring and `image_logit` for whole-image-plus-patches scoring. The output also records the manifest and checkpoint hashes to identify the exact inputs. After applying the team's agreed decision policy, compare edited-photo recall, edited-document recall, genuine false flags, and latency.
 
 Git ignores `outputs/`. The results linked above are a snapshot of the recorded run. Keep the source images and manifest in team storage.
+
+## Follow-up validation with Members 4 and 6
+
+See the [cross-member comparison report](comparison/README.md) for the charts, primary metrics, six review budgets, area analysis and reproduction commands. No additional images or checkpoints are needed to reproduce the published validation analysis.
+
+The four comparisons use the same 58 validation pairs. With 23 images deferred, the whole-image baseline made 47 errors in 93 automatic answers. The patch baseline and both Member 4 models each made 46. Across 1,000 matched random draws, their mean error counts were 47.429, 46.585, 46.566 and 45.809, respectively. Confidence showed no clear advantage on these images. The mixed-crop run traded eight fewer genuine false flags for eight extra edited images passed relative to the patch baseline. Keep the four runs separate.
+
+The analysis used the [Member 4 predictions](https://github.com/WilbertKennethChen/Real-ai-or-uncertain/tree/2a5ae8bd17affac96619ccfb7f59b06b3a56a390/docs/member4/results) and [Member 6 evaluator](https://github.com/WilbertKennethChen/Real-ai-or-uncertain/tree/30b6016ba9f9db63ed0f5d3022def78e16c35c4b). Scores were uncalibrated. Each method used its own validation review band, a fixed binary cutoff of 0.50 and seed 42. Image dimensions were unavailable for the low-resolution override.
+
+## Optional holdout export after the team freezes the pipeline
+
+The default split stays on validation. Run the example only for approved internal data if the team selects the original checkpoint and maximum-over-views score. Confirm the checkpoint hash, manifest, scoring rule, dimension handling, calibration status and frozen policy first. The example assumes the original 112 accepted test images and the Member 2 archive layout. A changed count stops the run before inference.
+
+```sh
+./.venv/Scripts/python.exe -m src.benchmark_views --manifest data/member2/reports/member2_final/final_paired_baseline/manifest.csv --data-root data/member2 --checkpoint models/best_model.pth --split test --expected-images 112 --output-dir outputs/member3/frozen
+```
+
+The export writes scores.jsonl and benchmark.json inside outputs/member3/frozen/test. A prior test directory stops the run. The external split requires its own approved data and explicit --split external. Cross-split checks cover IDs and groups present in the supplied manifest. Use Member 6's frozen-policy evaluation for the final overlap check across separate files. Keep holdout files private. Never select thresholds from these results.
