@@ -1,158 +1,26 @@
-# Member 2 — Final Data Report
+# Screen v2 data report
 
-## 1. Primary dataset
+The table counts source images once per split. JPEG, half-size and WebP variants are validation conditions on the same images. The planning quotas in the original team guidebook were targets. The private archive filename describes candidates, not the size of a supervised split.
 
-- 778 images in 389 original-edited pairs.
-- Training: 550 images.
-- Validation: 116 images.
-- Locked internal test: 112 images.
-- Sources: AIForge-Doc-v2 and TGIF2.
-- Recorded generators: GPT-Image-2 and FLUX.1-dev.
-- Zero registered group leakage.
-- Zero recorded exact SHA-256 duplicates.
+| Subtype | Train | Validation | Internal test | Fresh external | Internal binary recall |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Genuine photo | 2,155 | 439 | 438 | 200 | 97.49% |
+| Genuine scan | 641 | 136 | 133 | 0 | 98.50% |
+| Generated photo | 953 | 198 | 115 | 200 | 100.00% |
+| Generated document | 372 | 73 | 76 | 0 | 100.00% |
+| Edited photo | 684 | 123 | 207 | 0 | 99.52% |
+| Edited document | 348 | 73 | 72 | 0 | 97.22% |
+| **Total** | **5,153** | **1,042** | **1,041** | **400** | |
 
-The original proposal planned 5,000–10,000
-DRCT-2M images. The implemented baseline instead
-uses paired originals and localized edits.
-The team must confirm the actual reason for
-the dataset change in the final report.
+## Selection and verification
 
-## 2. Data integrity investigation
+- [Private inventory selection](../../scripts/curate_private.py) uses a pinned [scope review](../../scripts/scope_review.json). AI-assisted acceptance for an experiment does not establish licensing, human verification or permission to redistribute.
+- The [development loader](../../scripts/screen_features.py) combines the supervised manifest with mobile and camera controls. The [policy](../../models/screen/policy.json) records three development hashes and two quarantined camera groups. [Training checks](../../scripts/train_screen.py) validate subtype labels and group separation.
+- The [holdout runner](../../scripts/check_screen.py) uses `data/supervised/test.csv` for the internal test. The external inventories pair Synthbuster generations with RAISE photographs. An earlier inventory informed development. The fresh protocol checks for overlapping prompts, then excludes 45 of 245 pairs under the pinned review. Report only the remaining 200 pairs as fresh. In the exported JSONL, their split is `external`.
+- The development, internal and fresh records used in this report had disjoint group IDs. This check cannot exclude every near-duplicate or guarantee independent acquisition pipelines. The fresh set measures genuine versus generated photographs only.
 
-Audited 666 development images and 333 pairs.
+## Evidence and access
 
-- Zero file hash mismatches detected.
-- Zero label-subtype conflicts detected.
-- Zero identical decoded original-edited pairs.
-- All 116 validation prediction IDs matched.
-- Zero prediction label, group, subtype, split,
-  or manifest version mismatches.
-- Zero cross-group and cross-split candidates
-  under the dHash screening threshold of 4.
-- Eight sampled pairs received a provisional
-  visual pass from Member 2.
+Use [preparation commands](../../models/screen/USAGE.md) with approved local assets. Reproduce development counts by grouping `reviewed_development(meta)[0]` by split and subtype, using the packaged artifact metadata. See [evaluation counts and intervals](../../reports/evaluation.json). Rights clearance, a complete shared human audit and external coverage of edits and documents remain open. Keep per-image manifests and submissions private.
 
-The visual review is limited and does not
-establish semantic correctness of all labels.
-The duplicate screen does not exclude every
-possible near duplicate.
-
-## 3. Actual preprocessing investigation
-
-Preprocessing revision:
-a7575c2b7ca126854b80087f06142dd6338e8ecc
-
-All 333 development pairs were inspected.
-
-Validation median changed pixel fractions:
-
-| Subtype | Global | Most changed local patch |
-|---|---:|---:|
-| Edited document | 0.015944% | 0.135523% |
-| Edited photo | 1.281489% | 8.177216% |
-
-A changed pixel has an absolute difference
-greater than 8 in at least one RGB channel.
-
-- Identical global tensors: 0.
-- Identical corresponding local patches: 1950/2991.
-- Identical local patch rate: approximately 65.2%.
-- Unaligned local grids: 0.
-
-Localized document changes may become difficult
-to detect after downsampling.
-
-This is a diagnostic finding, not proof of
-the cause of the detector's poor accuracy.
-Pixel differences are not necessarily AI artifacts.
-
-## 4. Mask availability
-
-- 275 training masks.
-- 58 validation masks.
-- 333 existing development mask files.
-- 220 recorded region-level technical passes.
-- 59 segmentation masks.
-- 54 bounding-box masks.
-- Zero masks currently approved for supervision.
-
-Member 4 must verify mask alignment and reliability
-before approving mask-guided training.
-
-Bounding boxes must not be treated as exact
-pixel-level segmentation masks.
-
-## 5. External evaluation
-
-A separate external holdout contains:
-
-- 180 genuine RAISE photographs.
-- 180 GALIP-generated images.
-- 360 images in total.
-- Zero recorded image ID, SHA-256 and group ID
-  overlap with the primary baseline.
-- Zero recorded generator ID overlap with
-  the baseline detector training generators.
-
-GALIP is recorded as a GAN-based generator.
-
-The unseen designation is relative to the
-documented detector training population.
-Reconfirm it against the final training,
-calibration and model selection populations.
-
-RAISE and GALIP are reference-source aligned,
-not verified individual matched pairs.
-
-Domain and source confounding remain possible.
-
-External images must not be used for training,
-calibration or threshold selection.
-
-## 6. Data access and permissions
-
-Private archives are intentionally excluded
-from Git.
-
-Source terms, attribution and access restrictions
-must be respected. Individual asset rights and
-public redistribution are not independently cleared.
-
-Internal transfer and evaluation remain subject
-to applicable source permissions.
-
-No public dataset release is authorized here.
-No mask supervision approval is implied.
-
-## 7. Reproduction and integration
-
-Primary manifest SHA-256:
-94692e00120ac24f75bf49c112f36c2f1462662918b01d4514a1acc44c3bd5c3
-
-Pinned Member 3 validation scores:
-
-git show a7575c2b7ca126854b80087f06142dd6338e8ecc:docs/member3/results/scores.jsonl
-
-Diagnostics were executed locally using Python,
-pandas, NumPy, Pillow and the pinned preprocessing
-implementation.
-
-The aggregate results are included in this folder.
-The original inline diagnostic scripts have not
-been committed as standalone reproduction tools.
-
-Private per-image diagnostics remain local.
-
-## 8. Final recommendation
-
-Retain the primary baseline.
-
-Investigate training and preprocessing before
-changing the dataset.
-
-Consider verified edit-centered patch supervision.
-
-Freeze the final pipeline before holdout evaluation.
-
-No locked test images were opened during the
-development diagnostic audits.
+[Earlier 778-image audit](PAIRED_DATA_REPORT.md) · [Member 2 handoff](README.md)

@@ -1,3 +1,5 @@
+> **Historical RGB experiment on 116 validation images.** The scores, timings and policy here belong to that experiment. See the [current view pipeline](../README.md) for Screen v2.
+
 # Member 3 validation results
 
 On the same 116 validation images, adding patches caught 13 more edited images and wrongly classified 12 more genuine images as AI at a raw logit cutoff of zero. Balanced accuracy moved from 49.14% to 50.00%, and median CPU latency increased by 58.42 ms.
@@ -31,7 +33,7 @@ The same checkpoint and images were used in both modes. Whole-image mode uses `g
 | Median CPU latency | 90.98 ms | 149.40 ms |
 | p95 CPU latency | 151.02 ms | 218.54 ms |
 
-The table uses a binary diagnostic cutoff. With the demo pass/review/flag thresholds of 0.20 and 0.90 applied to sigmoid scores, both modes send all 116 images to review.
+The table uses a binary diagnostic cutoff. With the historical demo pass/review/flag thresholds of 0.20 and 0.90 applied to sigmoid scores, both modes send all 116 images to review.
 
 ## Matched-pair failure
 

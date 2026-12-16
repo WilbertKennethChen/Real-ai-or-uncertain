@@ -1762,5 +1762,28 @@
     "p50_ms": 190.17950000011297,
     "p95_ms": 288.2596500002137,
     "peak_process_bytes": 206254080
+  },
+  "screen_v2_fp32": {
+    "model_sha256": "64f1f81fc29d10142b41e85a3cd5bb22493e0b2524245cdbc70ae7e55f4bf602",
+    "size_bytes": 6205342,
+    "runtime": "1.32.0",
+    "provider": "CPUExecutionProvider",
+    "cpu": "Intel(R) Core(TM) Ultra 7 155H",
+    "physical_cores": 16,
+    "logical_cores": 22,
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.5",
+    "threads": 4,
+    "warmup": 20,
+    "split": "val",
+    "command": "python -m scripts.check_screen --benchmark",
+    "conditions": {
+      "original": {
+        "measured": 120,
+        "peak_process_bytes": 313393152,
+        "p50_ms": 52.371199999470264,
+        "p95_ms": 206.0339950287016
+      }
+    }
   }
 }

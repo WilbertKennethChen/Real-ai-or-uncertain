@@ -1,4 +1,6 @@
-# Offline screening
+# Screen v2 · Offline screening
+
+[Model card](../../docs/MODEL_CARD.md) · [Aggregate results](../../reports/evaluation.json) · [Team guidebook](../../docs/TEAM_GUIDEBOOK.md)
 
 Run from the repository root with the packages in `requirements-inference.txt`.
 Keep `screen.onnx` and `policy.json` together.
@@ -61,3 +63,14 @@ python -m scripts.external_pairs --pairs 215
 python -m scripts.external_pairs --fresh --pairs 245
 python -m scripts.check_screen --split fresh --out outputs/screen/revised/fresh
 ```
+
+## Evaluation and timing
+
+Use the full requirements and prepared data for these commands. The evaluation directories above must be new. Each invocation writes `original.jsonl` and `original.json` by default. The packaged research policy applies pass ≤7% and flag ≥96%. The binary threshold is 50%. Keep the model and calibration fixed on both holdouts.
+
+```sh
+python -m scripts.check_screen --benchmark
+python -m src.demo
+```
+
+The first command prints timing JSON after 20 warmups and 120 measured validation submissions. See [benchmark.json](../../reports/benchmark.json) under `screen_v2_fp32`. The second starts the [local demo](http://127.0.0.1:8765/). The demo uses presentation cutoffs of 15% and 80%. To reproduce its aggregate counts, apply `src.decision_policy.decide` to each saved numeric `score_calibrated` with `src.demo.WEB` and the shorter image dimension, then group by label and decision. Preserve the original research rows.

@@ -1,67 +1,11 @@
-# Member 2 - Data and Sampling
+# Member 2 · Data and sampling
 
-> Historical branch record. See the [integrated model card](../MODEL_CARD.md) for current results and limitations.
+Use the [current data report](FINAL_DATA_REPORT.md) for split sizes and coverage. The [curation script](../../scripts/curate_private.py) applies a pinned AI-assisted scope review and checks inventory status. The [feature pipeline](../../scripts/screen_features.py) verifies development manifests and adds mobile and camera controls. Keep source files, manifests and score rows local.
 
-## Completed implementation
-- Manifest-backed dataset loader
-- Reference and source-balanced sampling
-- Grouped dataset splitting
-- Duplicate detection and leakage prevention
-- 13 synthetic integration tests passed
-- Real-data training integration passed
+**Sampling question.** The earlier source-balanced sampler was an experimental option. The current [training loop](../../scripts/train_screen.py) shuffles training rows and weights each subtype by the square root of the largest training subtype count divided by that subtype's count. With four conditions, the original receives three times the weight of each transformed copy. Each image contributes one loss per condition regardless of crop count.
 
-## Primary controlled baseline
-- Total images: 778
-- Matched original-edited pairs: 389
-- Genuine documents: 257
-- Edited documents: 257
-- Genuine photos: 132
-- Edited photos: 132
-- Training: 550
-- Validation: 116
-- Test: 112
-- Class balance: 50/50
-- Registered group leakage: 0
-- Exact hash duplicates: 0
+This reduces the influence of frequent subtypes. It does not establish source balance. The fresh external set produced 119 false flags among 200 genuine photos under the research policy. No matched Screen v2 sampler comparison establishes why.
 
-## Training integration
-The 560-image document baseline passed real-data
-forward propagation, backpropagation and optimizer
-update using Member 1's MobileNetV3 implementation.
+**Handoff.** Preserve grouped relatives, manifest hashes and exclusions. Keep provenance and rights review open. Check the [preparation sequence](../../models/screen/USAGE.md) before regenerating caches.
 
-The expanded 778-image baseline has passed manifest
-and archive checks, but not yet a separate training
-smoke test.
-
-## Additional candidate datasets
-- Generated and genuine photos: 2716
-- Generated documents: 531
-- External benchmark: 437
-- Proposed unseen generator IDs: 5
-
-These remain conditional candidates, not approved
-components of the primary baseline.
-
-## Dataset access
-The primary baseline is packaged locally as:
-Member2_Final_Paired_Baseline_PRIVATE.zip
-
-Raw datasets are not stored in GitHub.
-Dataset access and transfer must comply with
-publisher terms and individual asset restrictions.
-
-## Limitations
-- Restricted noncommercial academic use
-- Individual asset rights remain unverified
-- No additional human verification claimed
-- Pixel-level mask supervision not approved
-- Public redistribution not cleared
-- Primary baseline covers localized manipulation,
-  not fully generated images
-- Unseen-generator evaluation remains pending
-- Source-related shortcuts and residual near
-  duplicates remain possible
-
-## Usage
-Use ViewDataset with include_local=False for the
-global-only classification baseline.
+[Model card](../MODEL_CARD.md) · [Team guidebook](../TEAM_GUIDEBOOK.md) · [Archived member experiment](BASELINE.md)

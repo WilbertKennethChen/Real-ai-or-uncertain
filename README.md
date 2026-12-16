@@ -2,14 +2,29 @@
 
 NTHU CS4602 · Group 9 · Offline image classification
 
+[Team guidebook](docs/TEAM_GUIDEBOOK.md) · [Model card](docs/MODEL_CARD.md) · [Data report](docs/member2/FINAL_DATA_REPORT.md) · [Evaluation](reports/evaluation.json) · [Interfaces](SHARED_INTERFACES.md)
+
+**Screen v2** screens photos and document scans for AI generation or material edits. Binary balanced accuracy at 50% reached 98.54% on 1,041 internal test images and fell to 45.75% on 400 fresh external photos. The model is for private academic evaluation only.
+
+## Run Screen v2
+
+From the repository root on Windows, create the environment once if needed. The repository includes the FP32 model and frozen policy. No private dataset is needed for single-image inference.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-inference.txt
+.\.venv\Scripts\python.exe -m src.inference --image "path/to/image.png"
+```
+
+The CLI returns a calibrated AI score in `manipulation_score` when available. It passes scores ≤7% and flags scores ≥96%, subject to input checks. See the [frozen decision counts](docs/member6/README.md) and [reproduction steps](models/screen/USAGE.md). To run the test suite, install `requirements.txt` in the environment and run `python -m pytest -q` with that interpreter.
+
 ## FrameCheck · Screen v2 demo
 
 Switch between the original, the highest-scoring crop and a heatmap. The heatmap averages raw model responses across crops covering each area. The calibrated image score uses the maximum logit across all views, including the whole image. If there are no local views, only the original appears. Use the review inbox to compare pending scores, inspect individual files and mark them reviewed.
 
-From the repository root on Windows, run the following commands once the Python environment is available.
+Start the local server in the same environment.
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install -r requirements-inference.txt
 .\.venv\Scripts\python.exe -m src.demo
 ```
 
@@ -28,11 +43,13 @@ The high external false flag rate makes the demo unsuitable for authenticity dec
 
 ## Earlier detail model experiment
 
+Everything below documents the earlier RGB and detail experiments. Use the Screen v2 instructions above for the current project.
+
 **Can a lightweight model distinguish a local edit from the original?** On 58 validation pairs the RGB MobileNetV3-Small baseline scored 50.00% balanced accuracy. A 1.90 MB model trained on local color inconsistencies reached **93.97%** on the original files. After JPEG recompression it scored **50.00%**. This result measures sensitivity to a particular processing pipeline. It cannot establish authorship or misconduct.
 
-[Model card and failure analysis](docs/MODEL_CARD.md) · [Detailed metrics](reports/detail_validation.json) · [Training comparisons](reports/comparisons.json) · [CPU benchmarks](reports/benchmark.json)
+[Detail model card](docs/DETAIL_MODEL_CARD.md) · [Detailed metrics](reports/detail_validation.json) · [Training comparisons](reports/comparisons.json) · [CPU benchmarks](reports/benchmark.json)
 
-## Score one image
+### Score one image with detail mixed
 
 Run commands from the repository root. The tested setup uses Windows x64 and Python 3.14.6. The inference environment needs NumPy, Pillow and ONNX Runtime. No network access is needed after installation.
 
@@ -53,9 +70,9 @@ The experimental model returns an uncalibrated score and a `flat_map` indicator.
 
 Each column uses the same 116 validation images at a fixed 0.50 cutoff. The last two columns are matched transformations. **All results are exploratory.** The locked 112 internal test images and 360 external images were unavailable as verified evaluation sets.
 
-## Reproduce the work
+### Reproduce the earlier experiments
 
-With the environment active, run `python -m scripts.validation` to reproduce the four published RGB comparisons from the included scores. It needs only the standard library. The historical root `evaluate.py` accepts the starter CSV format. Current evaluation uses `python -m src.evaluate` and the [JSONL schema](SHARED_INTERFACES.md).
+With the environment active, run `python -m scripts.validation` to reproduce the four published RGB comparisons from the included scores. It needs only the standard library. The historical root `evaluate.py` accepts the starter CSV format. The earlier JSONL evaluator uses `python -m src.evaluate` and the [JSONL schema](SHARED_INTERFACES.md).
 
 For training, use the CPU wheels below or compatible PyTorch wheels for your device. The following commands assume PowerShell and the private candidate archive at the repository root.
 
@@ -87,7 +104,7 @@ python -m src.export --checkpoint models/best_model.pth --calibration-manifest d
 
 The original two-stage training command may download ImageNet weights on first use. The detail and paired experiments read the bundled head-only checkpoint and replace its output layer. The optional shift check reads 221 candidate pairs separately and never fits on them.
 
-### Frozen evaluation
+### Historical detail evaluation
 
 Use [score_detail.py](scripts/score_detail.py) for the mixed model. For example, replay the development set with the following command.
 
@@ -99,4 +116,4 @@ For a verified internal manifest, change the split to `test`, use the actual roo
 
 ### Source records
 
-The six member reports document [training](docs/member1/README.md), [data](docs/member2/FINAL_DATA_REPORT.md), [views](docs/member3/comparison/README.md), [masks](docs/member4/README.md), [calibration](docs/member5/README.md) and [review policy](docs/member6/README.md). They preserve the original experiments and may refer to branch-specific paths. Use the commands above for the integrated checkout.
+The current member handoffs cover [training](docs/member1/README.md), [data](docs/member2/FINAL_DATA_REPORT.md), [views](docs/member3/README.md), [small edits](docs/member4/README.md), [calibration](docs/member5/README.md) and [review policy](docs/member6/README.md). Each handoff links to the earlier branch experiment.

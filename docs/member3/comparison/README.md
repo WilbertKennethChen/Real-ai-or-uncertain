@@ -1,3 +1,5 @@
+> **Historical RGB experiment on 116 validation images.** The scores, timings and policy here belong to that experiment. See the [current view pipeline](../README.md) for Screen v2.
+
 # Does confidence help us choose which images to review?
 
 ## Suggested 30-second explanation

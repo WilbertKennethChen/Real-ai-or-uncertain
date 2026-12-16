@@ -1,6 +1,6 @@
 # Real, AI, or Uncertain? · Group 9 final strategy
 
-> Original project plan. See the [integrated model card](MODEL_CARD.md) for measured results.
+> **Archived proposal.** Use the [current team guidebook](TEAM_GUIDEBOOK.md) for roles, [Screen v2 model card](MODEL_CARD.md) for measured results and [member handoffs](../README.md#source-records) for implementation evidence.
 
 **NTHU CS4602 · Regular Track · Draft for team review · Dec 13, 2026**
 

@@ -1,8 +1,29 @@
-# Shared Interfaces, Naming Conventions & Parameters (v1.0)
+# Shared interfaces · Screen v2
+
+Use this section for the packaged predictor. The original RGB contract below remains available for historical experiments.
+
+| Boundary | Contract |
+| --- | --- |
+| Model | [screen.onnx](models/screen/screen.onnx) and adjacent [policy.json](models/screen/policy.json). Predictor checks the policy version, model hash and preprocessing. |
+| ONNX inputs | Float32 `views` of shape [N, 3, 224, 224], N = 1–10, plus `native` of shape [1, 147] from [context](src/forensics.py). One oriented image per batch. |
+| ONNX output | `logits` of shape [N, 1]. Global first, then local crops in row order. Take the maximum, then apply the packaged Platt fit. |
+| [Python API](src/inference.py) | `predict_image(path_or_bytes, known_out_of_scope=False)`. Inspect `status` before using `decision`, `reason` or `manipulation_score`. That score may be null. `score_calibrated` is a boolean. |
+| [Research decisions](src/decision_policy.py) | The predictor loads 0.07 and 0.96 from the artifact policy. The bare Thresholds class defaults belong to the older baseline. Pass and flag cutoffs are inclusive. The binary threshold is 0.50. |
+| [Demo API](src/demo.py) | Local POST /predict accepts image bytes with X-Local-Screen set to 1 and optional X-Excluded set to 1. The demo uses 0.15 and 0.80 with a separate policy suffix. Scored results include `crops` with original-coordinate boxes and raw sigmoid scores. `best_box` and `local_wins` are present only with local crops. |
+
+### Score exchange
+
+[check_screen](scripts/check_screen.py) writes one JSONL and one aggregate JSON per condition. Keep runs and conditions separate. Each row includes the [required fields](src/scores.py) plus dimensions, condition, model and policy versions, aggregation, calibration parameters, numeric `score_calibrated`, decision and reason. Local logits can be empty. The fresh run uses `--split fresh` and records `split=external` in the rows. The runner stops if a cohort item lacks a score. The interactive API can return a review without a score.
+
+[Current results](docs/MODEL_CARD.md) · [Reproduction](models/screen/USAGE.md)
+
+---
+
+# Archived RGB interfaces (v1.0)
 
 This document defines the canonical variable names, file schemas, constants, and module interfaces shared across all six members so branches merge cleanly without naming conflicts.
 
-> This contract describes the RGB baseline. The chroma experiment uses one global residual map and an empty local logit list. Its dedicated preprocessing and frozen policy are documented in [the model card](docs/MODEL_CARD.md).
+> This contract describes the RGB baseline. The chroma experiment uses one global residual map and an empty local logit list. Its dedicated preprocessing and frozen policy are documented in [the model card](docs/DETAIL_MODEL_CARD.md).
 
 ---
 

@@ -1,95 +1,23 @@
-# Member 6 · Decision policy
+# Member 6 · Decision policy and FrameCheck
 
-> Historical branch record. See the [integrated model card](../MODEL_CARD.md) for current results and limitations.
+[Training](../../scripts/train_screen.py) selected cutoffs on grouped validation across original, JPEG, half-size and WebP inputs. The search limits genuine flags to 1% and AI passes to 10% per relevant subtype and condition on validation. [Inference](../../src/inference.py) uses the frozen policy. [FrameCheck](../../src/demo.py) uses a separate presentation policy on the same scores.
 
-Does confidence identify more mistakes than random review at the same workload?
-These results are **exploratory validation**. No real holdout scores were used.
+| Policy | Pass | Review | Flag for verification |
+| --- | --- | --- | --- |
+| Research CLI | ≤7% | (7%, 96%) | ≥96% |
+| Demo | ≤15% | (15%, 80%) | ≥80% |
 
-## Reproduce on CPU
+The 50% binary label is separate. Known exclusions, uniform images and a short side under 128 pixels require review. Invalid inputs return errors. A flag requests verification. The demo queue lists pending review decisions only.
 
-Run from the repository root with Python 3.10+. Evaluation and unit tests use the standard library.
-Plotting uses Matplotlib (tested with 3.11.2 on Python 3.14). Install it in your environment
-with `python -m pip install matplotlib` if needed.
+| Original files | Genuine flagged | AI flagged | AI passed | All reviewed |
+| --- | ---: | ---: | ---: | ---: |
+| Internal research | 1/571 | 452/470 | 0/470 | 211/1,041 |
+| Internal demo replay | 2/571 | 464/470 | 0/470 | 112/1,041 |
+| Fresh external research | 119/200 | 115/200 | 0/200 | 155/400 |
+| Fresh external demo replay | 149/200 | 127/200 | 7/200 | 102/400 |
 
-Use the [Member 3 validation file at a7575c2](https://github.com/WilbertKennethChen/Real-ai-or-uncertain/blob/a7575c2b7ca126854b80087f06142dd6338e8ecc/docs/member3/results/scores.jsonl).
-With repository access, fetch the views branch and extract the pinned validation scores
-under ignored `outputs/`. No private images are required. Skip these two commands if
-you already have the pinned score file.
+On external photos, the demo saves 53 reviews but adds 30 false flags and 7 AI passes. Keep research results primary. The presentation thresholds have no independent validation. The [earlier random-review comparison](BASELINE.md) used 116 validation images and a different policy.
 
-```bash
-git fetch origin member-3-views
-python -c "from pathlib import Path; import subprocess; data=subprocess.check_output(['git','show','a7575c2b7ca126854b80087f06142dd6338e8ecc:docs/member3/results/scores.jsonl']); p=Path('outputs/member3_val_scores.jsonl'); p.parent.mkdir(exist_ok=True); p.open('xb').write(data)"
-```
+**Handoff.** Run `python -m src.demo` and open [FrameCheck](http://127.0.0.1:8765/). For frozen evaluation use [check_screen](../../scripts/check_screen.py) with `--split test` and `--split fresh` in separate new output directories. See the [aggregate evaluation](../../reports/evaluation.json) and [CPU benchmark](../../reports/benchmark.json).
 
-Use a fresh output directory for each selection run. If `policy.json` already exists,
-replace `member6_validation` in both commands below with a new directory name.
-The first target (0.20) is primary. Only its per-image decisions are exported.
-
-```bash
-python -m unittest discover -s tests -p test_member6_policy.py
-python -m src.evaluate select outputs/member3_val_scores.jsonl --review-budget 0.20 0 0.05 0.10 0.30 0.50 --seed 42 --random-repeats 1000 --policy outputs/member6_validation/policy.json --report outputs/member6_validation/report.json --decisions outputs/member6_validation/decisions.jsonl
-python -m src.plot_policy outputs/member6_validation/report.json --output-dir outputs/member6_validation
-```
-
-Check `val.csv` and `val.png` against the JSON. The rows cover 58 original–edit pairs
-(21 photo and 37 document pairs). Raw score = sigmoid of the largest global or local logit.
-No width/height or separate dimensions manifest was supplied for this run, so the short-side
-override was unavailable. Provenance from the published score records:
-
-- Checkpoint SHA-256 `095f4fdc3e1fc427c2523544dc08c22ebd9d5dd71acb40d397e3ea15f8dc86c6`
-- Manifest version `94692e00120ac24f75bf49c112f36c2f1462662918b01d4514a1acc44c3bd5c3`
-- Score Git blob `b5682e8f9d5570e7e2d3373aa88150f60d5644f6`
-
-## Protocol
-
-- Keep the 0.50 binary cutoff fixed. For each target, find the closest achievable
-  validation review count using a symmetric band around 0.50. Keep equal margins
-  together (15 decimal places), prefer fewer reviews on ties and place boundaries
-  midway between neighboring margins. Inclusive pass/flag boundaries leave exact
-  0 and 1 eligible for automatic answers. A zero-width operating point uses
-  the float immediately below 0.50 for pass and 0.50 for flag.
-- The target includes mandatory reviews. Low resolution and known out-of-scope
-  reviews are fixed for both review methods. Uniformly sample the remaining
-  discretionary count without replacement from eligible images sorted by image ID.
-  Each operating point restarts the same seeded generator. The forced baseline
-  answers every scored image, including those the overrides would defer.
-- The CSV reports random means and empirical nearest-rank 2.5th and 97.5th percentiles.
-  These describe random selection on this split. They do not quantify sampling
-  uncertainty on new images. Review effectiveness counts baseline mistakes among
-  discretionary reviews. Undefined rates are null in JSON and blank in CSV.
-- Pair diagnostics require a two-image group with one genuine and one edited record.
-  Equal model scores alone do not locate the edit.
-
-## Validation check
-
-At the 20% target, pass at or below 0.46838842 and flag at or above 0.53161158
-(rounded here, full precision in the policy). Review the open interval.
-
-| Method | Genuine flagged / 58 | Edits flagged / 58 | Edits passed / 58 | Reviews / 116 | Errors / answered |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Forced choice | 56 | 56 | 2 | 0 | 58 / 116 |
-| Confidence | 46 | 47 | 0 | 23 | 46 / 93 |
-| Random mean, 1,000 draws | 45.002 | 44.805 | 1.583 | 23 | 46.585 / 93 |
-
-Confidence deferred 12 baseline mistakes in 23 reviews. Its 49.46% selective error
-falls within the random range (45.16%–54.84%). All 93 automatic decisions were flags.
-All 58 pairs received the same binary verdict within each pair, and 36 had identical scores.
-This run gives little evidence that confidence reliably separates errors from correct decisions.
-
-## Applying the policy later
-
-After the team freezes the checkpoint, preprocessing, calibration and thresholds, supply
-authorized canonical holdout scores. For example, with internal scores alone:
-
-```bash
-python -m src.evaluate evaluate outputs/test_scores.jsonl --split test --policy outputs/member6_validation/policy.json --report outputs/test_report.json --decisions outputs/test_decisions.jsonl
-python -m src.plot_policy outputs/test_report.json --output-dir outputs/member6_test
-```
-
-Use the actual review count on that split for the random control. Never retune on holdouts.
-The evaluator checks model version, calibration status and any supplied aggregation rule
-and calibration coefficients. Preserve those settings across exports. If dimensions come
-from a manifest, pass `--manifest` at both steps and repeat selection on validation before
-opening holdouts. Omit `--split` and supply both holdouts together for the final overlap
-check between test and external groups. Individual runs only check the supplied split
-against stored validation groups. Keep raw images and per-image reports private.
+[Model card](../MODEL_CARD.md) · [Team guidebook](../TEAM_GUIDEBOOK.md) · [Archived member experiment](BASELINE.md)

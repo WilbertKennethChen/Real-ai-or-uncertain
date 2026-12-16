@@ -1,67 +1,49 @@
-# Model card · Native color consistency
+# Screen v2 model card
 
-**Finding.** A small classifier can recognize a color-processing difference between originals and edits in this dataset. Recompressing the same images removes that difference. The mixed model is a compact research artifact for paired edits in their original encoding. It should never automatically clear or reject a submission.
+**Intended use.** Private academic screening of photos and physical document scans for possible AI generation or material AI editing. A flag requests independent human verification. A pass cannot establish authenticity. The high false flag rate on unfamiliar genuine photos rules out using this system to accuse people or automatically reject submissions.
 
-## What was measured
+## Artifact and inference
 
-The primary paired baseline has 389 groups. The local experiment used 275 training pairs and 58 validation pairs, including 37 document and 21 photograph pairs in validation. Each pair contributes one original and one localized edit. Member 4's development inventory supplied membership. The private candidate archive supplied files verified against its own SHA-256 values. Validation IDs, labels, groups and subtypes match the published scores. No validation mask, matching original, filename, EXIF field or generator label is a model input.
+The default [CPU predictor](../src/inference.py) loads [screen.onnx](../models/screen/screen.onnx) and [policy.json](../models/screen/policy.json) together. Policy `screen-v2-a272124c3f40aa1d` identifies the FP32 artifact, development hashes, preprocessing and calibration. Model SHA-256 is `64f1f81fc29d10142b41e85a3cd5bb22493e0b2524245cdbc70ae7e55f4bf602`.
 
-The archive's 8,533 entries are proposals. The published aggregate counts cannot uniquely recover the 56 locked internal test pairs. The independent RAISE/GALIP set is described in the data report and was unavailable here. Neither set contributed results. Fully generated images are absent from the paired study.
+1. Decode one JPEG, PNG or WebP up to 20,000,000 bytes and 25 million pixels. Apply EXIF orientation and neutral alpha compositing.
+2. Build a normalized 224 × 224 global RGB view and up to nine local crops. Compute 147 native color, texture and edge features from the oriented image.
+3. Combine each MobileNetV3-Small embedding with shared image context, take the highest logit and apply [Platt calibration](member5/README.md). A crop can score highly because of image-wide processing. The overlay cannot identify edited pixels.
+4. Apply the selected [decision policy](member6/README.md). Known exclusions and uniform images go to review without a score. Low resolution also requires review. Invalid inputs and inference failures return errors.
 
-## How the models differ
+[Data report](member2/FINAL_DATA_REPORT.md) · [Training and validation](member1/README.md) · [Run instructions](../models/screen/USAGE.md)
 
-1. **RGB reference.** MobileNetV3-Small scores one global view and up to nine overlapping crops. Taking the maximum produced ties for 36 of 58 pairs. The binary verdict was identical within all 58 pairs. Calling 56 of 58 edits AI came with 56 false flags.
-2. **Paired ranking experiment.** A new head trained for five epochs on frozen RGB features. Its loss combined image-level binary cross-entropy with a ranking term on the most changed aligned feature vector. Only training uses partners. Epoch two was the earliest best checkpoint at 50.86% balanced accuracy. It made 47 errors after 23 reviews, versus 46 for the reference.
-3. **Native detail experiment.** For every unclipped RGB pixel, test whether its red–green and blue–green differences can arise from a common integer YCbCr-to-RGB decoder. Count inconsistent pixels in 16 × 16 blocks, subtract the image median, clip negative values and scale by 510 into an 8-bit map. Border blocks use the full block area as denominator. Replicate the map across channels, resize, pad and normalize for one 224 × 224 MobileNet view. A one-feature logistic model using only peak excess density already scored 84.48%. That control shows how much predictive information the processing trace carries.
-4. **Transfer and compression.** Reuse the frozen ImageNet feature extractor and 1,024-dimensional projection from the head-only model. Fit an L2 logistic output layer on the 550 training images using LBFGS and unit regularization. Quantize with 512 views from 256 complete training pairs sampled with seed 42. Direct QDQ lost 5.17 percentage points. Refitting the final float32 layer on features produced by the frozen quantized backbone recovered the aggregate accuracy. Eight binary outputs changed versus the floating-point model despite identical overall accuracy.
+## Original-file holdouts
 
-## Original-file validation
+The binary classifier calls a score ≥50% AI. The separate research policy passes scores ≤7%, flags scores ≥96% and refers the middle to review. Reviews are counted as workload and never credited as correct predictions.
 
-| Model | TN | FP | FN | TP | Balanced accuracy | Macro F1 | AUROC | Brier |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| RGB FP32 | 2 | 56 | 2 | 56 | 50.00% | 0.362 | 0.515 | 0.2549 |
-| Detail FP32 | 54 | 4 | 3 | 55 | 93.97% | 0.940 | 0.949 | 0.0574 |
-| Detail INT8 | 46 | 12 | 1 | 57 | 88.79% | 0.887 | 0.900 | 0.1523 |
-| Detail mixed | 54 | 4 | 3 | 55 | 93.97% | 0.940 | 0.989 | 0.0439 |
+| Binary metric | Internal test | Fresh external |
+| --- | ---: | ---: |
+| Images | 1,041 | 400 |
+| Accuracy | 98.46% | 45.75% |
+| Balanced accuracy | 98.54% | 45.75% |
+| Macro F1 | 98.45% | 40.29% |
+| AUROC | 0.9995 | 0.5911 |
+| Brier score | 0.0150 | 0.4508 |
+| TN / FP / FN / TP | 558 / 13 / 3 / 467 | 31 / 169 / 48 / 152 |
 
-The positive class is edited. The mixed model correctly classified 21/21 genuine photos, 21/21 edited photos, 33/37 genuine scans and 34/37 edited documents. Its scan recall of 89.19% falls short of the 95% target. The sample is too small to certify a 1% false-flag rate. Subgroup Wilson intervals in [the report](../reports/detail_validation.json) are descriptive and assume independent trials. The matched observations within each pair are correlated.
+| Frozen screening | Pass | Review | Flag | Input errors |
+| --- | ---: | ---: | ---: | ---: |
+| Internal genuine | 377 | 193 | 1 | 0 |
+| Internal AI | 0 | 18 | 452 | 0 |
+| Fresh genuine | 11 | 70 | 119 | 0 |
+| Fresh AI | 0 | 85 | 115 | 0 |
 
-Five-fold calibration kept groups intact. The mixed model's out-of-fold Platt Brier score was 0.0452, worse than the raw score's 0.0439. Raw scores remain uncalibrated. All variants in the comparison use raw sigmoids for consistency.
+Internal workload was 20.27%. Only 377/571 genuine images passed automatically (66.02%), below the 70% goal. The genuine photo false flag rate was 1/438 (95% Wilson interval 0.04–1.28%). Genuine scans had 0/133 (0–2.81%). Both upper bounds exceed 1%.
 
-## What review changed
+Fresh external workload was 38.75%. The classifier missed the 80% external balanced accuracy goal. Under the frozen policy 119/200 genuine photos were flagged and only 115/200 generated photos were flagged. The external set has no scans or local edits. The collapse is consistent with sensitivity to source and processing differences. These comparisons cannot isolate the cause.
 
-The 20% target withheld the 23 lowest-margin validation cases under the mixed model. The review band ran from 0.025021 to 0.974979 with inclusive automatic cutoffs. The wide band reflects the distribution of raw scores.
+[Aggregate results and subtype intervals](../reports/evaluation.json) include a separate replay of the demo thresholds (≤15% pass, ≥80% flag). Those thresholds were chosen for presentation. Keep the two policies separate in claims and figures. Both holdouts have been examined. Future changes need fresh evaluation.
 
-| Actual class | Pass | Review | Flag |
-| --- | ---: | ---: | ---: |
-| Genuine | 49 | 8 | 1 |
-| Edited | 0 | 15 | 43 |
+## Runtime and limits
 
-One of 93 automatic answers was wrong. Matched random review averaged 5.628 errors across 1,000 draws with seed 42. The central 95% of draws spanned 3 to 7 errors. This range describes randomized selection on the same validation records. It does not measure performance on future submissions. One genuine flag out of 58 is 1.72%, above the project's 1% target. Reviews have no assumed outcome.
+The packaged FP32 model occupies 6,205,342 bytes, above the 3 MB compact-model target. [CPU benchmark](../reports/benchmark.json), entry `screen_v2_fp32`, used an Intel Core Ultra 7 155H on Windows 11 with ONNX Runtime 1.32.0 and four threads. After 20 warmups, 120 individual validation predictions measured 52.37 ms median, 206.03 ms p95 and 313,393,152 bytes peak process working set. Timing includes decode through decision and excludes browser transport. It meets the 500 ms latency target on this machine.
 
-## Where it fails
+Validation balanced accuracy fell from 98.94% on originals to 71.49% after JPEG quality 75. Small edits, resampling and unfamiliar sources remain risks. Screenshots, artwork and recaptures should be marked out of scope by the user. AI-assisted curation leaves rights and human review outstanding.
 
-- **JPEG quality 75.** Every map became flat. The mixed model classified all 116 images as genuine at 0.50. Under the frozen review band it automatically passed 53 of 58 edits. A flat response cannot support a claim of authenticity.
-- **Half resolution.** Bilinear downsampling followed by lossless PNG encoding reduced mixed balanced accuracy to 49.14%. FP32 reached 50.86%. Interpolation changes color statistics across the whole image.
-- **Source shift.** A separate, unreviewed candidate check used 221 Semi-Truths original–OpenJourney pairs with no exact image, group or hash overlap with development. Every original was JPEG and every edit was PNG. The mixed model flagged 125 edits and zero originals at 0.50, for 78.28% balanced accuracy. Class and format are perfectly confounded. The [candidate results](../reports/candidate_shift.json) cannot establish unseen-generator accuracy.
-
-The model family was explored using validation feedback. No claim of independent accuracy follows from these numbers. A stronger experiment needs an untouched, format-matched population with benign re-encoding and editing controls, grouped by source image.
-
-## Reproducibility and runtime
-
-The fitting replay used the same cached feature maps. All 244 checkpoint state tensors, all 116 validation logits and all three ONNX files matched. Serialized PyTorch checkpoint hashes differ because the output directory is stored in the training configuration. The packaged mixed ONNX file also replayed all 116 scores exactly from the raw images.
-
-On an AMD Ryzen 7 7445HS using ONNX Runtime 1.32.0, four CPU threads, 20 warmups and 116 individual file predictions, the 1,903,875-byte mixed graph measured 190.2 ms median and 288.3 ms p95. Peak process working set was 206.3 MB. These measurements include file decoding, map construction and scoring. They exclude session creation. The FP32 detail model measured 189.9 ms median and 296.2 ms p95. The smaller graph mainly saves disk space.
-
-## Provenance
-
-| Local source reference | Contribution |
-| --- | --- |
-| member-1-training · bd93eed | Model, training, original checkpoints and exports |
-| member-2-data · bc173a4 | Dataset, sampling and source audits |
-| member-3-views · da204a1 | Global and local transforms, scores and comparisons |
-| member-4-masks · 2a5ae8b | Development pairs, area annotations and crop ablations |
-| member-5-calibration · 6ebfc5e | Grouped calibration and export checks |
-| member-6-policy · 30b6016 | Matched random review and frozen evaluation |
-
-The [artifact metadata](../models/detail/metadata.json) records digests and input conventions. See the [root instructions](../README.md) to reproduce training and verification.
+[Archived detail model card](DETAIL_MODEL_CARD.md) · [Team guidebook](TEAM_GUIDEBOOK.md)
