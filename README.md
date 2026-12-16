@@ -2,6 +2,32 @@
 
 NTHU CS4602 · Group 9 · Offline image classification
 
+## FrameCheck · Screen v2 demo
+
+Switch between the original, the highest-scoring crop and a heatmap. The heatmap averages raw model responses across crops covering each area. The calibrated image score uses the maximum logit across all views, including the whole image. If there are no local views, only the original appears. Use the review inbox to compare pending scores, inspect individual files and mark them reviewed.
+
+From the repository root on Windows, run the following commands once the Python environment is available.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-inference.txt
+.\.venv\Scripts\python.exe -m src.demo
+```
+
+Open [the local detector](http://127.0.0.1:8765/). The Python server processes uploads in memory using [Screen v2](models/screen/USAGE.md). Reloading clears the queue. Static hosting alone cannot run this version. The highlighted crop is the highest-scoring local view and shares whole-image features. It cannot establish where an edit occurred.
+
+The demo passes scores ≤15% and flags scores ≥80%. Other scores, uniform images, known exclusions and images with a short side below 128 pixels need review. The CLI retains the frozen 7% and 96% cutoffs. Both use the same calibrated scores. The demo cutoffs were chosen for presentation and have no independent validation.
+
+Replaying the original-condition scores from `outputs/screen/revised/{internal,fresh}/original.jsonl` for policy `screen-v2-a272124c3f40aa1d` gives these demo counts. See [reproduction instructions](models/screen/USAGE.md). Private scores are excluded from Git.
+
+| Set | Genuine flagged | AI flagged | All sent to review |
+| --- | ---: | ---: | ---: |
+| Internal test | 2/571 | 464/470 | 112/1,041 |
+| Fresh external | 149/200 | 127/200 | 102/400 |
+
+The high external false flag rate makes the demo unsuitable for authenticity decisions. Use it only for private academic evaluation.
+
+## Earlier detail model experiment
+
 **Can a lightweight model distinguish a local edit from the original?** On 58 validation pairs the RGB MobileNetV3-Small baseline scored 50.00% balanced accuracy. A 1.90 MB model trained on local color inconsistencies reached **93.97%** on the original files. After JPEG recompression it scored **50.00%**. This result measures sensitivity to a particular processing pipeline. It cannot establish authorship or misconduct.
 
 [Model card and failure analysis](docs/MODEL_CARD.md) · [Detailed metrics](reports/detail_validation.json) · [Training comparisons](reports/comparisons.json) · [CPU benchmarks](reports/benchmark.json)

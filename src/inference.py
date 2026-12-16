@@ -68,8 +68,10 @@ class Predictor:
         if inputs != ({"views", "native"} if self.use_context else {"views"}):
             raise ValueError("Unexpected ONNX inputs")
 
-    def logits(self, image):
+    def logits(self, image, *, boxes=None):
         views = [build_global_view(image), *build_local_views(image)]
+        if boxes is not None:
+            boxes.extend(view.original_box for view in views[1:])
         inputs = np.stack([normalize_view(view) for view in views])
         feeds = {"views": inputs}
         if self.use_context:
@@ -92,6 +94,8 @@ class Predictor:
             image = decode_image(source)
         except Exception:
             return {**result, **_error(start, "invalid_image")}
+        if debug:
+            result.update(width=image.width, height=image.height, local_boxes=[])
         if known_out_of_scope:
             result.update(status="ok", decision="review", reason="known_out_of_scope")
         elif self.use_context and max(image.size) > 32768 and min(image.size) < MIN_SHORT_SIDE:
@@ -101,7 +105,7 @@ class Predictor:
             result.update(status="ok", decision="review", reason="uniform_image")
         else:
             try:
-                global_logit, *local = self.logits(image)
+                global_logit, *local = self.logits(image, boxes=result.get("local_boxes"))
                 scores = score_image(global_logit, local, self.calibration)
                 verdict = decide(scores["score_calibrated"], self.thresholds, short_side=min(image.size))
                 result.update(status="ok", decision=verdict.decision, reason=verdict.reason,

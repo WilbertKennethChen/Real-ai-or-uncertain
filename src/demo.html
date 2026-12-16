@@ -1,123 +1,93 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Real, AI, or Uncertain? · Group 9</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#f6f6f0;color:#132b32;font:16px/1.5 "Segoe UI",sans-serif}
-main,header{max-width:1120px;margin:auto;padding:0 30px}header{display:flex;align-items:center;justify-content:space-between;padding-block:23px;border-bottom:1px solid #cfd5cc}
-strong,button,select{font-weight:600}small,.tag,dt{font:600 12px/1.5 Consolas,monospace;letter-spacing:.08em;text-transform:uppercase}
-.tag{color:#136355}h1,h2,p{margin:0}h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.055em;line-height:1.08;margin:30px 0 12px}
-h2{font-size:24px;letter-spacing:-.04em}p{max-width:90ch;color:#4b6063}button,select,.file{cursor:pointer;border-radius:7px;padding:10px 15px;border:1px solid #bbc8c2;font:inherit;background:white;color:inherit}
-button:focus-visible,select:focus-visible,.file:focus-within{outline:3px solid #c58927}
-nav,.controls{display:flex;gap:10px;align-items:center;flex-wrap:wrap}nav{margin:24px 0 16px}button[aria-pressed=true],.file{background:#164e47;color:white;border-color:#164e47}
-.panel{border:1px solid #d8ddd7;border-radius:15px;background:white;overflow:hidden}
-.controls{justify-content:space-between;margin-bottom:24px}section{padding:25px}
-#tiles{display:grid;grid-template-columns:repeat(29,1fr);gap:5px;margin:16px 0}
-#tiles span{aspect-ratio:1;border-radius:3px;background:#d8dfdd}
-#tiles .correct{background:#227468}#tiles .wrong{background:#c2563c}
-.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:14px}
-.legend b:before{content:"";display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:7px;background:#227468}
-.legend b:nth-child(2):before{background:#c2563c}.legend b:last-child:before{background:#d8dfdd}
-.grid{display:grid;grid-template-columns:1.55fr 1fr;gap:36px;align-items:center}
-aside{background:#eff4ef;border-radius:10px;padding:20px}
-#headline{font-size:42px;letter-spacing:-.05em;display:block;line-height:1.2}
-aside p{margin-top:10px;font-size:15px}
-dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 0}
-dt{color:#526767}dd{margin:0;font-weight:600;font-size:21px}
-footer{margin:20px 0 30px;color:#536467;font-size:14px}
-#preview{max-width:100%;max-height:240px;object-fit:contain}
-#picker{background:#f2f5f1;border:1px dashed #acbab5;padding:32px 12px;text-align:center;border-radius:12px}
-#picker p{font-size:14px;margin:12px 0}.file{display:inline-block}#file{position:absolute;clip-path:inset(100%);width:1px;height:1px}
-#scope{margin:16px 0;display:block}#liveTitle{margin:6px 0}#clear{margin-left:8px}
-@media(max-width:800px){.grid{grid-template-columns:1fr;gap:18px}main,header{padding-inline:15px}header{gap:10px}section{padding:16px}#tiles{gap:3px}#tiles span{border-radius:1px}select{max-width:100%}h1{margin-top:22px}}
-</style>
-<header><strong>NTHU &nbsp; / &nbsp; CS4602 &nbsp; · &nbsp; Group 9</strong><span class="tag">● &nbsp;Offline research demo</span></header>
-<main>
-<h1>Real, AI, or Uncertain?</h1>
-<p>Can the model choose which images a human should check? Compare confidence with random review at the same workload.</p>
-<nav><button id="studyTab" aria-pressed="true">Validation study</button><button id="liveTab" aria-pressed="false">Screen an image</button></nav>
-<section id="study" class="panel">
-<div class="controls"><h2>58 original–edit pairs</h2>
-<select id="method" aria-label="Scoring method"><option value="patches">Global + patches</option><option value="whole">Global only</option><option value="grid">Grid training</option><option value="mixture">Grid + native training</option></select>
-<select id="budget" aria-label="Target review workload"></select></div>
-<div class="grid">
-<div><small>116 images · grouped by outcome</small><div id="tiles" aria-hidden="true"></div><div id="legend" class="legend"></div>
-<dl id="facts"></dl></div>
-<aside aria-live="polite"><small>Errors among automatic decisions</small><strong id="headline"></strong><p id="random"></p><p id="meaning"></p></aside>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FrameCheck · Image screening</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="screen.css">
+<script defer src="screen.js"></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="logo" viewBox="0 0 32 32"><path d="M3 11V6q0-3 3-3h5m10 0h5q3 0 3 3v5m0 10v5q0 3-3 3h-5m-10 0H6q-3 0-3-3v-5M9 16l5 5 9-10" stroke-width="3"/></symbol>
+ <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></symbol>
+ <symbol id="lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2"/></symbol>
+ <symbol id="list" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8m-8 4h8m-8 4h4"/></symbol>
+</svg>
+<header><div class="wrap bar">
+<a class="brand" href="#scan"><svg><use href="#logo"/></svg>FrameCheck</a>
+<nav><a href="#scan"><svg><use href="#upload"/></svg>Detector</a><a href="#review"><svg><use href="#list"/></svg>Review queue <b id="count">0</b></a></nav>
+</div></header>
+<main class="wrap">
+<section id="scan">
+<div class="intro"><div><h1>Check an image</h1><p>Screen a photo or document scan for signs of AI generation or editing.</p></div>
+<button class="solid" id="more" hidden><svg><use href="#upload"/></svg>Add images</button></div>
+<input type="file" hidden multiple accept=".png,.jpg,.jpeg,.webp" id="files">
+<label class="scope"><input type="checkbox" id="excluded"> Send this batch straight to review (screenshots, artwork or recaptures)</label>
+<div id="drop">
+<svg class="art" viewBox="0 0 240 154" aria-hidden="true">
+<defs><clipPath id="clip"><rect x="53" y="27" width="134" height="94" rx="9"/></clipPath></defs>
+<g transform="rotate(-13 120 77)"><rect x="39" y="18" width="150" height="108" rx="14" fill="#e3eee9" stroke="#a9c2ba"/></g>
+<g transform="rotate(10 120 77)"><rect x="56" y="18" width="146" height="109" rx="13" fill="#f9fcfb" stroke="#b6cbc7"/></g>
+<rect x="46" y="20" width="148" height="108" rx="15" fill="white" stroke="#b6cbc7"/>
+<g clip-path="url(#clip)"><path fill="#c6eee7" d="M50 20h140v110H50z"/><circle cx="151" cy="51" r="13" fill="#ffbd67"/>
+<path d="M46 104 94 44l35 42 18-16 49 42v20H46" fill="#65b7ab"/><path d="m77 65 17-21 15 18-11-4-5 6-6-5z" fill="#fff"/>
+<path d="M40 85Q90 69 132 94T197 96v37H40" fill="#137a72"/><path d="M44 129q63-30 89-24t61-28v55" fill="#104942"/></g>
+<path d="M34 46V25q0-15 15-15h18m106 0h18q15 0 15 15v21M34 102v20q0 16 16 16h17m106 0h18q15 0 15-16v-20" fill="none" stroke="#087d6a" stroke-width="3" stroke-linecap="round"/>
+<path d="M22 77h196" stroke="#fff" stroke-width="5"/><path d="M22 77h196" stroke="#14b698" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
+<h2>Drop images here</h2><p>JPG, PNG or WebP · Up to 20 MB and 25 MP each</p>
+<button class="solid" id="pick"><svg><use href="#upload"/></svg>Choose images</button>
 </div>
+<div class="private"><svg><use href="#lock"/></svg>Processed locally. Reloading clears images and reviews.</div>
 </section>
-<section id="live" class="panel" hidden>
-<div class="grid">
-<div><div id="picker"><img id="preview" alt="Selected input" hidden><p>One JPEG, PNG or WebP · up to 20 MB and 25 MP</p>
-<label class="file">Choose image<input id="file" type="file" accept="image/jpeg,image/png,image/webp"></label><button id="clear">Clear</button></div>
-<label id="scope"><input type="checkbox" id="excluded"> Known screenshot, artwork or other excluded input</label></div>
-<aside aria-live="polite"><small>MobileNetV3-Small · FP32</small><h2 id="liveTitle">Waiting for an image</h2><p id="detail">The image stays on this computer. The server keeps no copy.</p><dl id="scores"></dl>
-<p>Demo cutoffs are 0.20 for pass and 0.90 for flag. These settings sent all 116 validation images to review. Scores are uncalibrated.</p></aside>
-</div></section>
-<footer>Exploratory validation only. The same pairs informed model and threshold selection. A review is unresolved, and a flag requires human verification. This system cannot establish authenticity or misconduct.</footer>
+<section id="review" hidden>
+<div class="intro"><div><h1>Review queue</h1><p id="progress"></p></div><button id="clear" hidden>Mark all reviewed</button></div>
+<div id="desk" hidden>
+  <aside><div class="list-head">Pending <select id="sort" aria-label="Sort pending images"><option value="time">Upload order</option><option value="score">Highest score</option></select></div>
+  <div id="inbox"></div></aside>
+  <section class="inspect">
+    <div class="preview"><img id="preview" alt="Selected submission"></div>
+    <div class="decision">
+      <h2 id="filename"></h2><p id="reason"></p>
+      <div class="actions"><button id="inspect">Open in detector</button><button class="solid" id="finish">Mark reviewed</button></div>
+    </div>
+  </section>
+</div>
+<div id="empty"><svg><use href="#list"/></svg><h2>No pending reviews</h2><p>Borderline scores and unsuitable inputs appear here automatically.</p><a href="#scan" class="solid">Back to detector</a></div>
+<p class="private">Reviews stay in this tab until you reload. Reopen completed items from the detector.</p>
+</section>
+<div id="status" role="status"></div>
+<div id="results"></div>
+<section id="guide">
+<h2>How to read the score</h2>
+<div class="bands">
+<div><strong>Pass</strong><span>≤ 15%</span></div>
+<div><strong>Review needed</strong><span>Between 15% and 80%</span></div>
+<div><strong>Flag for verification</strong><span>≥ 80%</span></div>
+</div>
+<p>These demo cutoffs apply to the calibrated AI score. Uniform images, images under 128 pixels on either side and excluded inputs go to review. A pass cannot verify authenticity. A flag needs independent verification.</p>
+</section>
+<details><summary>Model, results and limitations</summary>
+<p>Screen v2 combines MobileNetV3-Small with 147 image texture and color features. It calibrates the strongest response from the full image and up to nine crops. A crop shares context with the full image and cannot locate an edit.</p>
+<p>On original files, binary balanced accuracy at 50% was 98.54% internally (1,041 images) and 45.75% on the fresh external set (400 images). With the demo cutoffs, 2 of 571 internal and 149 of 200 external genuine images were flagged.</p>
+<p>Compression, small edits and unfamiliar sources can change the score. Use original files when possible. These results are for private academic evaluation. The frozen research policy uses 7% and 96%.</p>
+</details>
 </main>
-<script>
-const el = id => document.getElementById(id);
-let methods, previewUrl, request = 0;
-function showLive(live) {
-  el('study').hidden = live; el('live').hidden = !live;
-  el('studyTab').setAttribute('aria-pressed',String(!live));
-  el('liveTab').setAttribute('aria-pressed',String(live));
-}
-el('liveTab').onclick = () => showLive(true);
-el('studyTab').onclick = () => showLive(false);
-function facts(id, items) {
-  el(id).replaceChildren(...items.map(([key,value]) => {
-    const box = document.createElement('div');
-    for(const [tag,text] of [['dt',key],['dd',value]]) {
-      const item = document.createElement(tag); item.textContent = text; box.append(item);
-    }
-    return box;
-  }));
-}
-function render() {
-  if (!methods) return;
-  const m = methods[el('method').value];
-  const p = [m,...m.additional_points].find(x=>x.review_budget===Number(el('budget').value));
-  const v = p.with_abstention, random = p.random_review.errors;
-  const groups = [['correct',v.answered-v.errors],['wrong',v.errors],['review',v.review_count]];
-  el('tiles').replaceChildren(); el('legend').replaceChildren();
-  for (const [name,n] of groups) {
-    for(let i=0;i<n;i++){const tile=document.createElement('span'); tile.className=name; el('tiles').append(tile);}
-    const label=document.createElement('b'); label.textContent=n+' '+name; el('legend').append(label);
-  }
-  facts('facts',[['Genuine flagged',v.false_ai_accusations+' / 58'],['Edits passed',v.ai_passed+' / 58'],
-    ['Binary balanced accuracy',(100*m.binary.balanced_accuracy).toFixed(1)+'%'],['Identical pair scores',m.paired_diagnostics.equal+' / 58']]);
-  el('headline').textContent=v.errors+' / '+v.answered;
-  el('random').textContent='Random review averaged '+random.mean.toFixed(2)+' errors with '+v.review_count+' reviews. The middle 95% of 1,000 draws ranged from '+random.p025+' to '+random.p975+'.';
-  el('meaning').textContent=!v.review_count?'With no review, the model answers every case.':v.errors>=random.p025 && v.errors<=random.p975?'Confidence falls inside that range. These pairs give little evidence of an advantage over random review.':'Confidence falls outside that range on these validation images. Independent evaluation is still needed.';
-}
-fetch('/validation').then(r=>r.json()).then(data=>{
-  methods=data.methods;
-  for(const n of [0,5,10,20,30,50]) el('budget').add(new Option(n+'% review target', n/100, false, n===20));
-  el('method').onchange=el('budget').onchange=render; render();
-}).catch(()=>{el('study').textContent='Could not load the validation results. Restart the local demo.';});
-async function screenImage(){
-  const current=++request, file=el('file').files[0];
-  if(previewUrl) URL.revokeObjectURL(previewUrl);
-  el('preview').hidden=true; el('scores').replaceChildren();
-  const say=(a,b)=>{el('liveTitle').textContent=a;el('detail').textContent=b;};
-  if(!file) return say('Waiting for an image','The server keeps no copy.');
-  if(!file.size || file.size>20000000) return say('Invalid size','Choose a nonempty image up to 20 MB.');
-  say('Screening…','Running locally on the CPU.');
-  try {
-    const r=await fetch('/predict',{method:'POST',body:file,headers:{'X-Local-Screen':'1','X-Excluded':el('excluded').checked?'1':'0'}});
-    const x=await r.json(); if(current!==request) return;
-    if(x.status!=='ok') return say('Unable to screen',x.reason==='invalid_image'?'Choose a supported still image within the size limits.':'The model could not return a score.');
-    previewUrl=URL.createObjectURL(file);el('preview').src=previewUrl;el('preview').hidden=false;
-    const reasons={known_out_of_scope:'Outside the model’s scope. Scoring skipped.',low_resolution:'Short side below 128 pixels.',in_review_band:'The score falls between the demo cutoffs.',above_t_flag:'A human should verify the signal.',below_t_pass:'No strong signal. Authenticity remains unverified.'};
-    say({review:'Review',flag:'Flag for verification',pass:'Pass'}[x.decision],reasons[x.reason]);
-    const fmt=n=>n===null?'—':n.toFixed(3);
-    facts('scores',[['Model score',fmt(x.manipulation_score)],['Patches',x.patches_analyzed],['Global',fmt(x.global_score_raw)],['Local max',fmt(x.local_max_score_raw)]]);
-  }catch(e){if(current===request)say('Connection lost','Check that the local demo is running.');}
-}
-el('file').onchange=el('excluded').onchange=screenImage;
-el('clear').onclick=()=>{el('file').value='';el('excluded').checked=false;el('preview').removeAttribute('src');screenImage();};
-</script>
-</html>
+<footer class="wrap"><span>FrameCheck · NTHU CS4602</span><span>Screen v2 · Research demo</span></footer>
+<template id="record">
+<article>
+<div class="visual">
+<div class="picture"><img alt="Uploaded image"><div class="heat" hidden></div><span class="peak" hidden></span></div>
+<div class="modes" role="group" aria-label="Image view"><button data-mode="original">Original</button><button data-mode="crop">Top crop</button><button data-mode="heat">Heatmap</button></div>
+<div class="scale" hidden>0% <i></i> 100%</div>
+</div>
+<div class="info">
+<div class="name"></div>
+<h2></h2>
+<div class="meter"><strong>AI score</strong><b></b></div><div class="track"><i></i></div>
+<p class="why"></p><p class="signal"></p><p class="note" aria-live="polite"></p>
+<div class="actions"><button class="done">Mark reviewed</button><button class="remove">Remove</button></div>
+</div></article></template>
+</body></html>

@@ -12,7 +12,9 @@ import pytest
 
 from scripts.validation import DOCS, compare
 from src.benchmark_views import fixture_images
-from src.demo import handler
+from src.demo import handler, screen
+from src.patch_extraction import build_local_views
+from src.preprocessing import decode_image
 from src.evaluate import evaluate_holdouts, load_samples, select_thresholds
 from src.inference import MODELS, Predictor, predict_image
 from src.metrics import binary_metrics, wilson
@@ -47,6 +49,38 @@ def test_bad_runtime_output(monkeypatch):
         assert r["decision"] == "error" and r["manipulation_score"] is None
 
 
+@pytest.mark.parametrize("score, expected", [
+    (.15, "pass"), (.15001, "review"), (.79999, "review"), (.80, "flag")
+])
+def test_demo_cutoffs(score, expected):
+    class Stub:
+        def predict(self, *args, **kwargs):
+            return dict(policy_version="test", manipulation_score=score, width=224, height=224,
+                        local_logits=[], local_boxes=[], global_logit=0)
+
+    assert screen(Stub(), b"", False)["decision"] == expected
+
+
+def test_demo_crop_and_overrides():
+    predictor = Predictor()
+    first, *_, square, small = fixture_images()
+    result = screen(predictor, first.source, False)
+    raw = predictor.predict(first.source, debug=True)
+    assert raw["thresholds"] == {"pass": .07, "flag": .96}
+    assert result["manipulation_score"] == raw["manipulation_score"]
+    logits = raw["local_logits"]
+    best = build_local_views(decode_image(first.source))[logits.index(max(logits))]
+    assert result["best_box"] == best.original_box
+    crops = result["crops"]
+    assert len(crops) == result["patches_analyzed"]
+    assert max(crops, key=lambda crop: crop["score"])["box"] == best.original_box
+    assert [crop["score"] for crop in crops] == pytest.approx(1 / (1 + np.exp(-np.array(logits))))
+    assert screen(predictor, square.source, False)["crops"] == []
+    assert "best_box" not in screen(predictor, square.source, False)
+    assert screen(predictor, small.source, False)["decision"] == "review"
+    assert screen(predictor, b"bad", False)["decision"] == "error"
+
+
 def test_offline_demo():
     server = HTTPServer(("127.0.0.1", 0), handler(Predictor(), {"split": "val"}))
     thread = Thread(target=server.serve_forever, daemon=True)
@@ -54,7 +88,11 @@ def test_offline_demo():
     try:
         c = http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=10)
         c.request("GET", "/")
-        assert b"Validation study" in c.getresponse().read()
+        assert b"Review queue" in c.getresponse().read()
+        for path in ("/screen.js", "/screen.css"):
+            c.request("GET", path)
+            response = c.getresponse()
+            assert response.status == 200 and response.read()
         c.request("GET", "/validation")
         assert json.loads(c.getresponse().read()) == {"split": "val"}
         for headers, expected in [({}, 403), ({"X-Local-Screen": "1", "Origin": "https://example.org"}, 403),
@@ -65,6 +103,11 @@ def test_offline_demo():
             result = json.loads(response.read())
             if expected == 200:
                 assert result["status"] == "ok"
+                assert result["thresholds"] == {"pass": .15, "flag": .80}
+        c.request("POST", "/predict", fixture_images()[0].source,
+                  {"X-Local-Screen": "1", "X-Excluded": "1"})
+        excluded = json.loads(c.getresponse().read())
+        assert excluded["decision"] == "review" and excluded["manipulation_score"] is None
         c.close()
     finally:
         server.shutdown()
