@@ -6,3 +6,8 @@ data/
 outputs/
 checkpoints/
 scores.csv
+/Member2_M4_Development_Masks_PRIVATE.zip
+*_PRIVATE*.zip
+*.private.zip
+.uv-cache/
+*.egg-info/

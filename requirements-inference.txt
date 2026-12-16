@@ -1,0 +1,4 @@
+# Tested offline CPU stack, CPython 3.14 on Windows x64
+numpy==2.5.5
+Pillow==13.0.0
+onnxruntime==1.32.0

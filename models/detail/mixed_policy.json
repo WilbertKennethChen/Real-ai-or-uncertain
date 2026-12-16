@@ -1,0 +1,131 @@
+{
+  "policy_version": "policy_v1.0_dd0e3a3de782",
+  "t_pass": 0.025021009064467026,
+  "t_flag": 0.974978990935533,
+  "selected_on": "val",
+  "source": {
+    "run_id": "mixed_original",
+    "model_version": "ee5ff0604f15abdb0c44b270c480bb3a7a0e7aa0ecb36806252c355e305e3fbe",
+    "manifest_version": "5a6541d8775be1aae098587ef08d88a9f8ae71a41ebacffc575bfa90b9a4df49",
+    "calibration_status": "uncalibrated"
+  },
+  "validation_group_ids": [
+    "aiforge_000000160",
+    "aiforge_000000208",
+    "aiforge_000000318",
+    "aiforge_000000362",
+    "aiforge_000000532",
+    "aiforge_000000688",
+    "aiforge_000000748",
+    "aiforge_000000974",
+    "aiforge_000003647",
+    "aiforge_000003652",
+    "aiforge_000003655",
+    "aiforge_000003668",
+    "aiforge_000003704",
+    "aiforge_000003708",
+    "aiforge_000003723",
+    "aiforge_000003724",
+    "aiforge_000003727",
+    "aiforge_000003745",
+    "aiforge_000003795",
+    "aiforge_000003814",
+    "aiforge_000003834",
+    "aiforge_000003836",
+    "aiforge_000003840",
+    "aiforge_000003870",
+    "aiforge_000003872",
+    "aiforge_000003902",
+    "aiforge_000003935",
+    "aiforge_000003947",
+    "aiforge_000003964",
+    "aiforge_000003980",
+    "aiforge_000003981",
+    "aiforge_000004026",
+    "aiforge_000004027",
+    "aiforge_000004034",
+    "aiforge_000004042",
+    "aiforge_000004059",
+    "coco_104666",
+    "coco_160556",
+    "coco_167572",
+    "coco_170099",
+    "coco_184791",
+    "coco_193926",
+    "coco_222735",
+    "coco_263969",
+    "coco_276434",
+    "coco_280891",
+    "coco_348481",
+    "coco_383842",
+    "coco_443426",
+    "coco_463618",
+    "coco_50896",
+    "coco_512330",
+    "coco_520077",
+    "coco_561366",
+    "coco_562243",
+    "coco_567898",
+    "coco_570456",
+    "template_group_24dcf8d09355f224acf3609d"
+  ],
+  "validation_metrics": {
+    "total": 116,
+    "genuine_count": 58,
+    "ai_count": 58,
+    "counts_by_true_label": {
+      "genuine": {
+        "pass": 49,
+        "review": 8,
+        "flag": 1,
+        "error": 0
+      },
+      "ai": {
+        "pass": 0,
+        "review": 15,
+        "flag": 43,
+        "error": 0
+      }
+    },
+    "false_ai_accusations": 1,
+    "false_ai_accusation_rate": 0.017241379310344827,
+    "ai_flagged": 43,
+    "ai_recall": 0.7413793103448276,
+    "ai_passed": 0,
+    "ai_pass_rate": 0.0,
+    "errors": 1,
+    "selective_error": 0.010752688172043012,
+    "review_count": 23,
+    "review_rate": 0.19827586206896552,
+    "answered": 93,
+    "coverage": 0.8017241379310345
+  },
+  "review_budget": 0.2,
+  "additional_points": [
+    {
+      "review_budget": 0.0,
+      "t_pass": 0.49999999999999994,
+      "t_flag": 0.5
+    },
+    {
+      "review_budget": 0.05,
+      "t_pass": 0.33660754860039,
+      "t_flag": 0.66339245139961
+    },
+    {
+      "review_budget": 0.1,
+      "t_pass": 0.12441318438590654,
+      "t_flag": 0.8755868156140935
+    },
+    {
+      "review_budget": 0.3,
+      "t_pass": 0.022124389303651015,
+      "t_flag": 0.977875610696349
+    },
+    {
+      "review_budget": 0.5,
+      "t_pass": 0.016958375282310034,
+      "t_flag": 0.98304162471769
+    }
+  ]
+}

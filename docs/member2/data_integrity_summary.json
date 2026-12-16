@@ -1,0 +1,20 @@
+{
+  "development_images": 666,
+  "development_pairs": 333,
+  "validation_score_joins": 116,
+  "manifest_sha256": "94692e00120ac24f75bf49c112f36c2f1462662918b01d4514a1acc44c3bd5c3",
+  "issues": {
+    "score_label_mismatch": 0,
+    "score_group_id_mismatch": 0,
+    "score_subtype_mismatch": 0,
+    "score_split_mismatch": 0,
+    "score_manifest_version_mismatch": 0,
+    "missing_score_ids": 0,
+    "unexpected_score_ids": 0
+  },
+  "near_duplicate_candidates": 0,
+  "cross_split_near_duplicate_candidates": 0,
+  "test_images_opened": false,
+  "external_images_opened": false,
+  "dataset_modified": false
+}

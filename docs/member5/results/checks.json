@@ -1,0 +1,40 @@
+{
+  "files": {
+    "best_model.pth": {
+      "sha256": "095f4fdc3e1fc427c2523544dc08c22ebd9d5dd71acb40d397e3ea15f8dc86c6",
+      "bytes": 6215429
+    },
+    "model_fp32.onnx": {
+      "sha256": "7869a33876f02735d8de7c85d4f839342e24d988aaa59d5cc2de164f7f195e45",
+      "bytes": 6089286
+    },
+    "model_int8_qdq.onnx": {
+      "sha256": "13937bcf356b521defa6c61e178a2a966f0b186b9df28dbe400fcc437058dc5b",
+      "bytes": 1869903
+    }
+  },
+  "matched_pairs": 58,
+  "mask_ledger_counts": {
+    "region": 37,
+    "bbox": 11,
+    "segm": 10
+  },
+  "source_counts": {
+    "cord": 8,
+    "xfund": 29,
+    "COCO": 21
+  },
+  "tied_maxima": 36,
+  "shared_winning_patches": 36,
+  "member6_validation": {
+    "t_pass": 0.4683884185366535,
+    "t_flag": 0.5316115814633465,
+    "reviews": 23,
+    "answered": 93,
+    "genuine_flags": 46,
+    "edits_flagged": 47,
+    "edits_passed": 0,
+    "errors": 46,
+    "random_mean_errors": 46.585
+  }
+}

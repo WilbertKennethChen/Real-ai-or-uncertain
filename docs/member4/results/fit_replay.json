@@ -1,0 +1,22 @@
+{
+  "grid": {
+    "images": 116,
+    "views": 1148,
+    "decision_changes": 0,
+    "max_view_error": 4.246830940246582e-07,
+    "torch": "2.15.0+cpu",
+    "checkpoint_sha256": "ac3192510a9bf7945ba7a19b0f17763f4efa299f48fe920d2a5e0a50f6b29963",
+    "scores_sha256": "4349983af8cdfd9410a47d1a2fcdfdd2480d254d4f9f07aa55088d628e621961",
+    "manifest_sha256": "6f6deee9e1c7715bec1def12c90a0fdba215db433d9fb639dd8e290bb38827cb"
+  },
+  "mixture": {
+    "images": 116,
+    "views": 1148,
+    "decision_changes": 0,
+    "max_view_error": 5.960464477539062e-07,
+    "torch": "2.15.0+cpu",
+    "checkpoint_sha256": "25df35624a55c1ecba869fe4f4b263e67e5a8230a741fd9af4369e2a0c78b6bc",
+    "scores_sha256": "9795c7e56c30f7390c40325358eba4d50e1a7128729269e866977e5269d14592",
+    "manifest_sha256": "6f6deee9e1c7715bec1def12c90a0fdba215db433d9fb639dd8e290bb38827cb"
+  }
+}

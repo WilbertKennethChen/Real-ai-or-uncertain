@@ -1,0 +1,39 @@
+{
+  "name": "chroma16_v1",
+  "input": "Oriented RGB -> native 16px off-lattice density -> positive median residual x 510, clipped to byte, RGB replication, longest side 224, neutral padding, ImageNet normalization. One view only.",
+  "scope": "Exploratory paired edits on original files. JPEG and resampling can destroy the signal. No automatic decisions.",
+  "calibration_status": "uncalibrated",
+  "threshold_for_binary_metrics": 0.5,
+  "training": {
+    "input": "chroma16_v1",
+    "fit": "L2 logistic regression, C=1, LBFGS",
+    "iterations": 68,
+    "train_images": 550,
+    "val_images": 116,
+    "backbone_sha256": "2cd1abca01278292150cb24b4c0480965dd516f27a6f021c2fead957ad1502ad",
+    "peak_control_coef": 3.7982709454013075,
+    "peak_control_intercept": -1.5154804437011662
+  },
+  "manifest_sha256": "5a6541d8775be1aae098587ef08d88a9f8ae71a41ebacffc575bfa90b9a4df49",
+  "checkpoint_sha256": "c4ff741276bb439af58b97d7943571e656f2cead081cb9ebdde5968c58e52536",
+  "fp32": {
+    "file": "detail.onnx",
+    "model_sha256": "b7e16e3324036ecd4b07bc0ad6b5188f060ccf89fdbb62af00cb495c1dbc664a",
+    "bytes": 6089286
+  },
+  "int8": {
+    "file": "detail_int8.onnx",
+    "model_sha256": "f7055429126fae29684fe64f326da0a3ac6eddbf4a8a03966c9484d9267aa2f0",
+    "bytes": 1869901
+  },
+  "mixed": {
+    "file": "detail_mixed.onnx",
+    "model_sha256": "ee5ff0604f15abdb0c44b270c480bb3a7a0e7aa0ecb36806252c355e305e3fbe",
+    "bytes": 1903875
+  },
+  "torch": {
+    "file": "detail.pth",
+    "model_sha256": "c4ff741276bb439af58b97d7943571e656f2cead081cb9ebdde5968c58e52536",
+    "bytes": 6207517
+  }
+}

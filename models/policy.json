@@ -1,0 +1,49 @@
+{
+  "policy_version": "advisory-v1",
+  "advisory_only": true,
+  "thresholds": {
+    "pass": 0.2,
+    "flag": 0.9
+  },
+  "architecture": "MobileNetV3-Small",
+  "aggregation_rule": "max",
+  "preprocessing": {
+    "input_size": 224,
+    "max_local_side": 560,
+    "min_short_side": 128,
+    "max_patches": 9,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "pad_rgb": [
+      128,
+      128,
+      128
+    ]
+  },
+  "labels": {
+    "0": "genuine",
+    "1": "AI-generated or edited"
+  },
+  "artifacts": {
+    "7869a33876f02735d8de7c85d4f839342e24d988aaa59d5cc2de164f7f195e45": {
+      "name": "FP32",
+      "calibrator_a": 1,
+      "calibrator_b": 0,
+      "calibration_status": "uncalibrated"
+    },
+    "13937bcf356b521defa6c61e178a2a966f0b186b9df28dbe400fcc437058dc5b": {
+      "name": "INT8 QDQ (experimental)",
+      "calibrator_a": 1,
+      "calibrator_b": 0,
+      "calibration_status": "uncalibrated"
+    }
+  }
+}

@@ -1,32 +1,76 @@
-# Real, AI, or Uncertain
+# Real, AI, or Uncertain?
 
-CS4602 final project. Given an image, a binary classifier produces an AI score. A decision policy uses that score to return **Real**, **AI**, or **Uncertain**. The experiment measures how many false AI accusations the policy prevents, how many images it leaves unresolved, and how its behavior changes on generators held out from development.
+NTHU CS4602 · Group 9 · Offline image classification
 
-## Run the evaluator
+**Can a lightweight model distinguish a local edit from the original?** On 58 validation pairs the RGB MobileNetV3-Small baseline scored 50.00% balanced accuracy. A 1.90 MB model trained on local color inconsistencies reached **93.97%** on the original files. After JPEG recompression it scored **50.00%**. This result measures sensitivity to a particular processing pipeline. It cannot establish authorship or misconduct.
 
-The evaluator uses the Python 3.10+ standard library. Export a CSV with one row per image and these columns:
+[Model card and failure analysis](docs/MODEL_CARD.md) · [Detailed metrics](reports/detail_validation.json) · [Training comparisons](reports/comparisons.json) · [CPU benchmarks](reports/benchmark.json)
 
-| Column | Values |
-| --- | --- |
-| `image_id` | A unique ID across the CSV |
-| `split` | `validation_seen`, `test_seen`, or `test_unseen` |
-| `label` | `real` or `ai` |
-| `generator` | The generator ID for AI images. Leave blank for real images. |
-| `ai_score` | The model's AI score between 0 and 1 |
+## Score one image
 
-```bash
-python evaluate.py scores.csv --real-threshold 0.20 --ai-threshold 0.80
+Run commands from the repository root. The tested setup uses Windows x64 and Python 3.14.6. The inference environment needs NumPy, Pillow and ONNX Runtime. No network access is needed after installation.
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-inference.txt
+.\.venv\Scripts\python.exe -m src.detail_model --variant mixed --image "path/to/image.png"
 ```
 
-The numbers in this command are examples. With these settings, a score at or below 0.20 gives **Real**, a score at or above 0.80 gives **AI**, and scores between the two give **Uncertain**. Omit both thresholds to see a forced-choice baseline and an abstention sweep on validation only. Pass both thresholds to compare the frozen policy against a baseline that predicts AI at scores of 0.50 or higher and Real otherwise. The thresholds must satisfy `0 <= real < 0.50 <= AI <= 1` so abstention only changes which verdicts are withheld.
+The experimental model returns an uncalibrated score and a `flat_map` indicator. A flat map contains no local variation in the measured signal. Even a non-flat map can reflect ordinary resampling. Always use the dedicated preprocessing in [detail.py](src/detail.py) with these weights. Feeding a normal RGB tensor into this ONNX graph gives meaningless scores.
 
-## Evaluation protocol
+| Model | Input | Size | Original balanced accuracy | JPEG 75 | Half size |
+| --- | --- | ---: | ---: | ---: | ---: |
+| RGB FP32 | Whole image + up to nine patches | 6.09 MB | 50.00% | 50.00% | 50.00% |
+| Detail FP32 | One chroma map | 6.09 MB | 93.97% | 50.00% | 50.86% |
+| Detail INT8 QDQ | One chroma map | 1.87 MB | 88.79% | 50.00% | 51.72% |
+| Detail mixed | INT8 backbone and refitted FP32 head | 1.90 MB | 93.97% | 50.00% | 49.14% |
 
-1. Choose which generators to hold out before training. Keep their images out of training, calibration, and threshold selection. Keep images derived from the same original in one split, and check for duplicate or near-duplicate images.
-2. Train a binary classifier to produce one AI score per image. If you fit a calibrator, use separate development data and treat the numbers as approximate probabilities whose calibration may change on unseen generators.
-3. Use validation results to select the thresholds. Record the trade-off between false AI accusations and unresolved images. Freeze the model and thresholds before opening either test split.
-4. Compare the same two policies on seen and unseen test splits. Include real images in each split and try to match their source and content across splits. Report the unseen AI results by generator so a weak generator cannot disappear in the aggregate.
+Each column uses the same 116 validation images at a fixed 0.50 cutoff. The last two columns are matched transformations. **All results are exploratory.** The locked 112 internal test images and 360 external images were unavailable as verified evaluation sets.
 
-Coverage is the fraction of images given a Real or AI verdict. The false AI accusation rate uses **all real images** as its denominator. AI recall uses **all AI images**, so unresolved AI images still count against it. Error among verdicts uses only images with a Real or AI output. The Brier score measures the mean squared difference between the AI score and the binary label. Compare it on splits with similar class balance and inspect the reliability bins alongside it. Bins with few samples give weak evidence.
+## Reproduce the work
 
-This starter consumes model scores. Dataset selection, model training, and experiment results are still pending.
+With the environment active, run `python -m scripts.validation` to reproduce the four published RGB comparisons from the included scores. It needs only the standard library. The historical root `evaluate.py` accepts the starter CSV format. Current evaluation uses `python -m src.evaluate` and the [JSONL schema](SHARED_INTERFACES.md).
+
+For training, use the CPU wheels below or compatible PyTorch wheels for your device. The following commands assume PowerShell and the private candidate archive at the repository root.
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+python -m pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
+python -m pytest -q
+python -m scripts.prepare_development Member2_Full_Dataset_8533_CANDIDATES_PRIVATE.zip
+python -m scripts.detail_features
+python -m scripts.train_detail
+python -m scripts.quantize_detail
+python -m scripts.refit_quantized
+python -m scripts.evaluate_detail
+python -m scripts.time_detail --variant mixed
+```
+
+The preparation script checks group assignments, paired IDs, labels, split membership and image hashes. It materializes only the 550 training and 116 validation images identified by the published development records. The local manifest keeps the original audit status separately. Experiment membership grants no redistribution rights. Private images, archives, cached maps and reruns stay under ignored paths. Training writes to `outputs/detail/` and leaves the packaged checkpoints intact. The timing script uses the packaged export.
+
+### Other experiments
+
+```powershell
+python -m scripts.train_paired
+python -m scripts.benchmark --robustness
+python -m scripts.shift_check Member2_Full_Dataset_8533_CANDIDATES_PRIVATE.zip --variant mixed --out outputs/detail/shift_mixed.json
+python -m src.train --manifest data/development/manifest.csv --data-root data/development --output-dir outputs/training --scores-out outputs/training/scores.jsonl
+python -m src.export --checkpoint models/best_model.pth --calibration-manifest data/development/manifest.csv --int8-out outputs/export/model_int8_qdq.onnx
+```
+
+The original two-stage training command may download ImageNet weights on first use. The detail and paired experiments read the bundled head-only checkpoint and replace its output layer. The optional shift check reads 221 candidate pairs separately and never fits on them.
+
+### Frozen evaluation
+
+Use [score_detail.py](scripts/score_detail.py) for the mixed model. For example, replay the development set with the following command.
+
+```powershell
+python -m scripts.score_detail --manifest data/development/manifest.csv --split val --expected 116 --out outputs/replay.jsonl
+```
+
+For a verified internal manifest, change the split to `test`, use the actual root and require 112 accepted images. For the independent external manifest use `external` and 360. Keep disjoint groups and files, check source and generator separation, and use fresh output paths. Apply the existing [validation policy](models/detail/mixed_policy.json) unchanged with `python -m src.evaluate evaluate outputs/test.jsonl --split test --policy models/detail/mixed_policy.json --report outputs/test-report.json`. When both score sets are available, supply both in a single JSONL and omit `--split` to check cross-holdout groups. Never select thresholds on these splits.
+
+### Source records
+
+The six member reports document [training](docs/member1/README.md), [data](docs/member2/FINAL_DATA_REPORT.md), [views](docs/member3/comparison/README.md), [masks](docs/member4/README.md), [calibration](docs/member5/README.md) and [review policy](docs/member6/README.md). They preserve the original experiments and may refer to branch-specific paths. Use the commands above for the integrated checkout.

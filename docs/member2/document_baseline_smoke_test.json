@@ -1,0 +1,18 @@
+{
+  "accepted_images": 560,
+  "training_images": 394,
+  "batch_shape": [
+    8,
+    3,
+    224,
+    224
+  ],
+  "balanced_batch": true,
+  "training_loss": 0.6932663917541504,
+  "optimizer_update": "pass",
+  "member1_training_integration": "pass",
+  "global_only": true,
+  "pretrained_weights": false,
+  "test_images_opened": false,
+  "status": "PASS"
+}

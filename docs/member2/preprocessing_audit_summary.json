@@ -1,0 +1,44 @@
+{
+  "preprocessing_commit": "a7575c2b7ca126854b80087f06142dd6338e8ecc",
+  "manifest_sha256": "94692e00120ac24f75bf49c112f36c2f1462662918b01d4514a1acc44c3bd5c3",
+  "development_images": 666,
+  "development_pairs": 333,
+  "identical_global_views": 0,
+  "identical_normalized_global_tensors": 0,
+  "identical_local_views": 1950,
+  "total_comparable_local_views": 2991,
+  "unaligned_local_grids": 0,
+  "median_percentages": [
+    {
+      "split": "train",
+      "subtype": "edited_document",
+      "global_changed_fraction": 0.01793686224489796,
+      "max_local_changed_fraction": 0.15345982142857142,
+      "mean_local_changed_fraction": 0.03498795351473923
+    },
+    {
+      "split": "train",
+      "subtype": "edited_photo",
+      "global_changed_fraction": 1.2127311862244898,
+      "max_local_changed_fraction": 7.525510204081633,
+      "mean_local_changed_fraction": 2.059528238378685
+    },
+    {
+      "split": "val",
+      "subtype": "edited_document",
+      "global_changed_fraction": 0.01594387755102041,
+      "max_local_changed_fraction": 0.13552295918367346,
+      "mean_local_changed_fraction": 0.03233064058956916
+    },
+    {
+      "split": "val",
+      "subtype": "edited_photo",
+      "global_changed_fraction": 1.2814891581632653,
+      "max_local_changed_fraction": 8.177216198979592,
+      "mean_local_changed_fraction": 1.6734428146258504
+    }
+  ],
+  "test_images_opened": false,
+  "external_images_opened": false,
+  "dataset_modified": false
+}

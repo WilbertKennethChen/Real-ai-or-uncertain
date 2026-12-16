@@ -1,0 +1,194 @@
+{
+  "fp32": {
+    "scope": "Unaudited proposed validation candidates only. Format and class are confounded.",
+    "source": "Semi-Truths",
+    "generator": "OpenJourney",
+    "pairs": 221,
+    "encodings": {
+      "genuine_photo_jpeg": 221,
+      "edited_photo_png": 221
+    },
+    "model_sha256": "b7e16e3324036ecd4b07bc0ad6b5188f060ccf89fdbb62af00cb495c1dbc664a",
+    "binary": {
+      "threshold": 0.5,
+      "confusion": {
+        "tn": 221,
+        "fp": 0,
+        "fn": 178,
+        "tp": 43
+      },
+      "balanced_accuracy": 0.5972850678733032,
+      "macro_f1": 0.5193304007820136,
+      "auroc": 0.7239819004524887,
+      "brier": 0.3075369653119575,
+      "reliability": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 312,
+          "mean_score": 0.04997539700841302,
+          "observed_fraction": 0.2916666666666667
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 30,
+          "mean_score": 0.14226261027097592,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 21,
+          "mean_score": 0.24470488065767362,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 21,
+          "mean_score": 0.34512702579628934,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 15,
+          "mean_score": 0.46663491022691356,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 9,
+          "mean_score": 0.5424680492084526,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 9,
+          "mean_score": 0.6473902071346528,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 7,
+          "mean_score": 0.737568337990658,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 7,
+          "mean_score": 0.8457915596499105,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 11,
+          "mean_score": 0.9571302479448381,
+          "observed_fraction": 1.0
+        }
+      ]
+    }
+  },
+  "mixed": {
+    "scope": "Unaudited proposed validation candidates only. Format and class are confounded.",
+    "source": "Semi-Truths",
+    "generator": "OpenJourney",
+    "pairs": 221,
+    "encodings": {
+      "genuine_photo_jpeg": 221,
+      "edited_photo_png": 221
+    },
+    "model_sha256": "ee5ff0604f15abdb0c44b270c480bb3a7a0e7aa0ecb36806252c355e305e3fbe",
+    "binary": {
+      "threshold": 0.5,
+      "confusion": {
+        "tn": 221,
+        "fp": 0,
+        "fn": 96,
+        "tp": 125
+      },
+      "balanced_accuracy": 0.7828054298642534,
+      "macro_f1": 0.7720523454455595,
+      "auroc": 1.0,
+      "brier": 0.14679255517786183,
+      "reliability": [
+        {
+          "lower": 0.0,
+          "upper": 0.1,
+          "count": 249,
+          "mean_score": 0.012974829838141357,
+          "observed_fraction": 0.11244979919678715
+        },
+        {
+          "lower": 0.1,
+          "upper": 0.2,
+          "count": 14,
+          "mean_score": 0.1525109014809931,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.2,
+          "upper": 0.3,
+          "count": 21,
+          "mean_score": 0.2582025470818805,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.3,
+          "upper": 0.4,
+          "count": 15,
+          "mean_score": 0.3525720814008895,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.4,
+          "upper": 0.5,
+          "count": 18,
+          "mean_score": 0.45246750233833677,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.5,
+          "upper": 0.6,
+          "count": 14,
+          "mean_score": 0.5572780052653233,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.6,
+          "upper": 0.7,
+          "count": 14,
+          "mean_score": 0.6433096026021021,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.7,
+          "upper": 0.8,
+          "count": 17,
+          "mean_score": 0.7542880130586087,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.8,
+          "upper": 0.9,
+          "count": 25,
+          "mean_score": 0.8537073529772079,
+          "observed_fraction": 1.0
+        },
+        {
+          "lower": 0.9,
+          "upper": 1.0,
+          "count": 55,
+          "mean_score": 0.9692033030205196,
+          "observed_fraction": 1.0
+        }
+      ]
+    }
+  }
+}

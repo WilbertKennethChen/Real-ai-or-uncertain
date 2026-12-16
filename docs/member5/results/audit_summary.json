@@ -1,0 +1,31 @@
+{
+  "inventory_sha256": "395cb161aaade2b04db2d86228c6eb7bded68d11784731ccaf81b4542a890ab4",
+  "assigned": 50,
+  "groups": 33,
+  "proposed_splits": {
+    "train": 41,
+    "test": 5,
+    "val": 4
+  },
+  "subtypes": {
+    "genuine_scan": 19,
+    "edited_document": 10,
+    "genuine_photo": 7,
+    "edited_photo": 7,
+    "generated_document": 7
+  },
+  "checks": {
+    "sha256_and_size_match": 45,
+    "metadata_only": 5
+  },
+  "nonidentical_development_pairs": 16,
+  "missing_revision": 33,
+  "masks_referenced": 17,
+  "masks_present": 0,
+  "tied_validation_pairs": {
+    "genuine_scan": 24,
+    "genuine_photo": 12
+  },
+  "identical_winning_crops": 36,
+  "ties_with_changes_in_winning_box": 0
+}

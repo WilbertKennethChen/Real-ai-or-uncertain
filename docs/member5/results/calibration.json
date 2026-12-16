@@ -1,0 +1,11 @@
+{
+  "model_sha256": "095f4fdc3e1fc427c2523544dc08c22ebd9d5dd71acb40d397e3ea15f8dc86c6",
+  "model_version": "095f4fdc3e1fc427c2523544dc08c22ebd9d5dd71acb40d397e3ea15f8dc86c6",
+  "validation_manifest_version": "94692e00120ac24f75bf49c112f36c2f1462662918b01d4514a1acc44c3bd5c3",
+  "validation_run_id": "2026-12-10T06:36:17.777917+00:00",
+  "aggregation_rule": "max",
+  "calibrator_a": 1.0,
+  "calibrator_b": 0.0,
+  "calibration_status": "uncalibrated",
+  "selection_reason": "out-of-fold Brier did not beat both raw and prevalence"
+}

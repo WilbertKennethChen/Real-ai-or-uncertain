@@ -1,0 +1,24 @@
+{
+  "images": 360,
+  "genuine": 180,
+  "generated": 180,
+  "genuine_source": "RAISE",
+  "unseen_generator": "GALIP",
+  "generator_architecture": "GAN",
+  "training_generators": [
+    "flux.1-dev",
+    "gpt-image-2"
+  ],
+  "generator_id_overlap": 0,
+  "primary_baseline_image_id_overlap": 0,
+  "primary_baseline_sha256_overlap": 0,
+  "primary_baseline_group_id_overlap": 0,
+  "file_sha256_verified": true,
+  "seed": 42,
+  "training_allowed": false,
+  "individual_rights_cleared": false,
+  "public_redistribution_cleared": false,
+  "primary_manifest_sha256": "94692e00120ac24f75bf49c112f36c2f1462662918b01d4514a1acc44c3bd5c3",
+  "external_manifest_sha256": "db82c151b295ded978e44488f0329c23243bb544efdceafda9018978210e78e2",
+  "status": "evaluation_only"
+}
