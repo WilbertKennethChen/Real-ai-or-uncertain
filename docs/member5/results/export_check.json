@@ -1,0 +1,91 @@
+{
+  "backend": "winml",
+  "scope": "val",
+  "python": "3.12.14",
+  "pillow": "13.0.0",
+  "numpy": "2.3.5",
+  "validation_manifest_version": "94692e00120ac24f75bf49c112f36c2f1462662918b01d4514a1acc44c3bd5c3",
+  "inventory_sha256": "395cb161aaade2b04db2d86228c6eb7bded68d11784731ccaf81b4542a890ab4",
+  "fixed_band": {
+    "policy_commit": "30b6016ba9f9db63ed0f5d3022def78e16c35c4b",
+    "t_pass": 0.4683884185366535,
+    "t_flag": 0.5316115814633465
+  },
+  "checkpoint": {
+    "genuine_ge_050": 56,
+    "edits_ge_050": 56,
+    "balanced_accuracy": 0.5,
+    "fixed_band_changes": 0,
+    "fixed_band_reviews": 23,
+    "fixed_band_genuine_flags": 46,
+    "fixed_band_edit_passes": 0
+  },
+  "model_fp32": {
+    "sha256": "7869a33876f02735d8de7c85d4f839342e24d988aaa59d5cc2de164f7f195e45",
+    "vs_checkpoint": {
+      "images": 116,
+      "views": 1148,
+      "max_view_logit_gap": 1.8849968910217285e-05,
+      "view_gaps_above_1e_5": 46,
+      "mean_score_gap": 8.740244091866827e-07,
+      "max_score_gap": 3.7119294046261686e-06,
+      "binary_changes": 0
+    },
+    "brier": {
+      "raw": 0.25494846225395607,
+      "prevalence_oof": 0.25,
+      "platt_oof": 0.2500122204116537
+    },
+    "selected": {
+      "calibrator_a": 1.0,
+      "calibrator_b": 0.0,
+      "calibration_status": "uncalibrated"
+    },
+    "reason": "out-of-fold Brier did not beat both raw and prevalence",
+    "genuine_ge_050": 56,
+    "edits_ge_050": 56,
+    "balanced_accuracy": 0.5,
+    "fixed_band_changes": 0,
+    "fixed_band_reviews": 23,
+    "fixed_band_genuine_flags": 46,
+    "fixed_band_edit_passes": 0
+  },
+  "model_int8_qdq": {
+    "sha256": "13937bcf356b521defa6c61e178a2a966f0b186b9df28dbe400fcc437058dc5b",
+    "vs_checkpoint": {
+      "images": 116,
+      "views": 1148,
+      "max_view_logit_gap": 0.9576725214719772,
+      "view_gaps_above_1e_5": 1148,
+      "mean_score_gap": 0.032658857969238356,
+      "max_score_gap": 0.13021695093102348,
+      "binary_changes": 4
+    },
+    "brier": {
+      "raw": 0.25174350842735777,
+      "prevalence_oof": 0.25
+    },
+    "selected": {
+      "calibrator_a": 1.0,
+      "calibrator_b": 0.0,
+      "calibration_status": "uncalibrated"
+    },
+    "reason": "insufficient groups or unsupported fold",
+    "genuine_ge_050": 58,
+    "edits_ge_050": 58,
+    "balanced_accuracy": 0.5,
+    "fixed_band_changes": 25,
+    "fixed_band_reviews": 6,
+    "fixed_band_genuine_flags": 55,
+    "fixed_band_edit_passes": 0
+  },
+  "int8_vs_fp32": {
+    "images": 116,
+    "views": 1148,
+    "max_view_logit_gap": 0.9576713889837265,
+    "view_gaps_above_1e_5": 1148,
+    "mean_score_gap": 0.03265864657705174,
+    "max_score_gap": 0.13021717355184692,
+    "binary_changes": 4
+  }
+}
