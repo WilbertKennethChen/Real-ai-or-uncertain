@@ -1,6 +1,20 @@
 # Real, AI, or Uncertain
 
-[Group 9 final strategy and review checklist](docs/FINAL_STRATEGY.md) · [Reproduce the decision policy results](docs/member6/README.md)
+[Group 9 strategy and member assignments](strategy.md) · [Reproduce the decision policy results](docs/member6/README.md)
+
+## Offline demo · FrameCheck V3
+
+Open [demo/index.html](demo/index.html) in your local browser after cloning the repo. No installation,
+server or internet connection is needed. Guess which photo was AI-edited, reveal the model's
+recorded decisions, and inspect the nine overlapping crops for each photo. Compare four methods
+across six review budgets on 116 separate validation images. The
+[cost analysis](docs/member6/COSTS.md) explains how the preferred method changes with the weights.
+See the [presentation and reproduction guide](docs/member6/DEMO.md) for controls, credits and setup.
+
+**Benchmark Lab** adds threshold exploration, ROC and calibration plots, paired uncertainty and
+a [cost-aware policy experiment](docs/member6/BENCHMARK.md). Python fits thresholds without using
+the group being evaluated. Import an aggregate report to compare new methods offline. All bundled
+results use validation or the separate demonstration photos. Real holdout performance remains unknown.
 
 CS4602 final project. Given an image, a binary classifier produces an AI score. A decision policy uses that score to return **Real**, **AI**, or **Uncertain**. The experiment measures how many false AI accusations the policy prevents, how many images it leaves unresolved, and how its behavior changes on generators held out from development.
 

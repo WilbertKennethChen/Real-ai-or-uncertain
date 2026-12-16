@@ -1,5 +1,7 @@
 # Real, AI, or Uncertain? · Group 9 final strategy
 
+> **Archived planning draft.** Use the [current team strategy and member assignments](../strategy.md) for the latest results, handoffs and demo status.
+
 **NTHU CS4602 · Regular Track · Draft for team review · Dec 13, 2026**
 
 [Presentation schedule](https://docs.google.com/spreadsheets/d/16XJVxhyoXnPvOE-XsoJdjgj_na75g3z5jUDP_07JFoA/edit#gid=1118919347) · [Proposal video](https://drive.google.com/file/d/1C_xMGPVVh1ZXv84sjL45NNr2McqC0Eqw/view) · [TA feedback, row 61](https://docs.google.com/spreadsheets/d/1Cyy0mkFDbkZduMpYkNoNh3ww0MydfspG/edit) · [Course requirements](https://nthu-cs-hmilab.github.io/I2ML-2026/project/)
