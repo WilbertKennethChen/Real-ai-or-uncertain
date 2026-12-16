@@ -2,11 +2,17 @@
 
 [Group 9 strategy and member assignments](strategy.md) · [Reproduce the decision policy results](docs/member6/README.md)
 
-## Offline demo · FrameCheck V3
+## FrameCheck · Live detector and review queue
 
-Open [demo/index.html](demo/index.html) in your local browser after cloning the repo. No installation,
-server or internet connection is needed. Guess which photo was AI-edited, reveal the model's
-recorded decisions, and inspect the nine overlapping crops for each photo. Compare four methods
+Run `python -m http.server 8000 --bind 127.0.0.1 --directory demo` and open
+[the detector](http://127.0.0.1:8000/). Use HTTP or HTTPS. A file URL cannot load
+the model worker. All inference runs locally, using the Detail mixed ONNX model from
+[main b966c58](https://github.com/WilbertKennethChen/Real-ai-or-uncertain/tree/b966c586a56a4d0931d24d0600540b323bf6c460).
+See [setup, limitations and verification](docs/DETAIL_SITE.md).
+
+## Historical FrameCheck V3 experiments
+
+The previous website is archived at commit `6011cfc`. Its reports compare four methods
 across six review budgets on 116 separate validation images. The
 [cost analysis](docs/member6/COSTS.md) explains how the preferred method changes with the weights.
 See the [presentation and reproduction guide](docs/member6/DEMO.md) for controls, credits and setup.
