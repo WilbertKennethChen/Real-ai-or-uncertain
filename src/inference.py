@@ -1,4 +1,4 @@
-"""Local advisory inference with the two verified ONNX exports."""
+"""Offline advisory screening. The packaged RGB baselines remain selectable."""
 from __future__ import annotations
 
 import argparse
@@ -10,24 +10,40 @@ from time import perf_counter
 
 import numpy as np
 import onnxruntime as ort
+from PIL import Image
 
 from .calibrate import Calibration, score_image
 from .decision_policy import MIN_SHORT_SIDE, Thresholds, decide
+from .forensics import VERSION, context
 from .patch_extraction import MAX_LOCAL_SIDE, build_local_views
 from .preprocessing import (IMAGENET_MEAN, IMAGENET_STD, NEUTRAL_RGB, VIEW_SIZE,
                             build_global_view, decode_image, normalize_view)
 
 MODELS = Path(__file__).resolve().parents[1] / "models"
-DEFAULT_MODEL = MODELS / "model_fp32.onnx"
+DEFAULT_MODEL = MODELS / "screen" / "screen.onnx"
+
+
+def screen_version(policy):
+    settings = {k: v for k, v in policy.items() if k != "policy_version"}
+    body = json.dumps(settings, sort_keys=True, allow_nan=False).encode()
+    return "screen-v2-" + hashlib.sha256(body).hexdigest()[:16]
 
 
 class Predictor:
     """Load once, then batch all views of a single image per invocation."""
 
     def __init__(self, model=DEFAULT_MODEL, threads=4):
-        policy = json.loads((MODELS / "policy.json").read_text(encoding="utf-8-sig"))
-        content = Path(model).read_bytes()
+        model = Path(model).resolve()
+        content = model.read_bytes()
         self.version = hashlib.sha256(content).hexdigest()
+        self.use_context = model.name == "screen.onnx" or model.parent != MODELS
+        path = model.with_name("policy.json") if self.use_context else MODELS / "policy.json"
+        policy = json.loads(path.read_text(encoding="utf-8-sig"))
+        if self.use_context:
+            if (policy["policy_version"] != screen_version(policy)
+                    or policy["preprocessing"]["feature_version"] != VERSION
+                    or policy["preprocessing"]["native_features"] != 147):
+                raise ValueError("Screening policy or preprocessing version changed")
         meta = policy["artifacts"].get(self.version)
         if not meta or not policy["advisory_only"]:
             raise ValueError("Unrecognized model or policy")
@@ -48,12 +64,17 @@ class Predictor:
         options.intra_op_num_threads = threads
         options.inter_op_num_threads = 1
         self.session = ort.InferenceSession(content, options, providers=["CPUExecutionProvider"])
-        self.input_name = self.session.get_inputs()[0].name
+        inputs = {item.name for item in self.session.get_inputs()}
+        if inputs != ({"views", "native"} if self.use_context else {"views"}):
+            raise ValueError("Unexpected ONNX inputs")
 
     def logits(self, image):
         views = [build_global_view(image), *build_local_views(image)]
         inputs = np.stack([normalize_view(view) for view in views])
-        outputs = self.session.run(None, {self.input_name: inputs})[0]
+        feeds = {"views": inputs}
+        if self.use_context:
+            feeds["native"] = context(image)[None, :]
+        outputs = self.session.run(["logits"], feeds)[0]
         if outputs.shape != (len(views), 1) or not np.isfinite(outputs).all():
             raise ValueError("Expected one finite output per view")
         return outputs[:, 0].tolist()
@@ -73,6 +94,11 @@ class Predictor:
             return {**result, **_error(start, "invalid_image")}
         if known_out_of_scope:
             result.update(status="ok", decision="review", reason="known_out_of_scope")
+        elif self.use_context and max(image.size) > 32768 and min(image.size) < MIN_SHORT_SIDE:
+            result.update(status="ok", decision="review", reason="low_resolution")
+        elif (self.use_context and image.resize((16, 16), Image.Resampling.NEAREST).getcolors(1)
+              and all(lo == hi for lo, hi in image.getextrema())):
+            result.update(status="ok", decision="review", reason="uniform_image")
         else:
             try:
                 global_logit, *local = self.logits(image)

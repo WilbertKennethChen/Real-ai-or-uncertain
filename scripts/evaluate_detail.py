@@ -61,6 +61,7 @@ def run(manifest, out):
                 data[name].append(dict(reference[row["image_id"]].row, condition=condition,
                                        model_version=model.version, run_id=name+"_"+condition,
                                        width=image.width, height=image.height, global_logit=z,
+                                       flat_map=bool(density.max() == density.min()),
                                        area_bucket=areas[row["image_id"]]))
             flat += int(density.max() == density.min())
         for name, records in data.items():

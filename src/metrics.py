@@ -32,7 +32,13 @@ def binary_metrics(samples):
         wins += sum(labels) * (lower + n / 2)
         lower += n
     scores, labels = zip(*pairs)
+    means = {}
+    for label, name in enumerate(("genuine", "ai")):
+        values = [p for p, y in pairs if y == label]
+        means[name] = fmean(values) if values else None
     return {
+        "accuracy": (tp + tn) / len(pairs),
+        "mean_ai_score": means,
         "threshold": .5, "confusion": dict(tn=tn, fp=fp, fn=fn, tp=tp),
         "balanced_accuracy": (tn/neg + tp/pos)/2 if pos and neg else None,
         "macro_f1": tn/(2*tn+fp+fn) + tp/(2*tp+fp+fn) if pos and neg else None,
@@ -46,13 +52,14 @@ def breakdown(samples, verdicts):
     groups = defaultdict(list)
     for sample, (decision, _) in zip(samples, verdicts, strict=True):
         for key in ("subtype", "source", "generator", "generator_family", "device",
-                    "area_bucket", "condition"):
+                    "area_bucket", "condition", "view_count", "domain", "edit_operation"):
             if value := sample.row.get(key):
                 groups[key, value].append((sample, decision))
     result = {}
     for (key, value), entries in sorted(groups.items()):
         correct = sum((s.score >= .5) == s.row["label"] for s, _ in entries)
         stats = {"n": len(entries), "binary_accuracy": correct/len(entries),
+                 "mean_ai_score": fmean(s.score for s, _ in entries),
                  "accuracy_wilson95": wilson(correct, len(entries))}
         for label, name in enumerate(("genuine", "ai")):
             decisions = [d for s, d in entries if s.row["label"] == label]

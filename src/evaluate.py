@@ -108,6 +108,8 @@ def load_samples(
                         raise ValueError("width and height must both be positive integers")
                     short_side = min(size)
                 out_of_scope = row.get("known_out_of_scope", False)
+                if type(row.get("flat_map", False)) is not bool:
+                    raise ValueError("flat_map must be a boolean")
                 if type(out_of_scope) is not bool:
                     raise ValueError("known_out_of_scope must be a boolean")
                 score, status = image_score(row)
@@ -199,6 +201,7 @@ def apply_policy(samples: list[Sample], thresholds: Thresholds) -> list[tuple[De
             thresholds,
             short_side=sample.short_side,
             known_out_of_scope=sample.known_out_of_scope,
+            flat_map=sample.row.get("flat_map", False),
         )
         verdicts.append((result.decision, result.reason))
     return verdicts

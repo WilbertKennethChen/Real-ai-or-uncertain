@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import csv
+import hashlib
 
 import torch
 from torch.utils.data import Dataset
@@ -86,6 +87,11 @@ def read_manifest(manifest_path):
         if row["audit_status"] != "accepted":
             continue
 
+        if not (row.get("provenance") or "").strip() or row["provenance"] in {
+            "unknown", "original_source_missing"
+        }:
+            raise ValueError(f"Missing provenance: {iid}")
+
         subtype = row["subtype"]
         label = int(row["label"])
         split = row["split"]
@@ -107,6 +113,8 @@ def read_manifest(manifest_path):
                 )
 
         digest = row["sha256"].strip().lower()
+        if digest and (len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest)):
+            raise ValueError(f"Invalid image digest: {iid}")
         if digest and digest in hashes:
             raise ValueError(f"Duplicate image digest: {iid}")
         hashes.add(digest)
@@ -135,6 +143,15 @@ def resolve_path(root, relative_path):
 
 def view_tensor(view):
     return torch.from_numpy(normalize_view(view))
+
+
+def load_image(root, row):
+    path = resolve_path(root, row["relative_path"])
+    if row.get("sha256"):
+        with path.open("rb") as f:
+            if hashlib.file_digest(f, "sha256").hexdigest() != row["sha256"].strip().lower():
+                raise ValueError("Image does not match manifest")
+    return decode_image(path)
 
 
 class ViewDataset(Dataset):
@@ -175,9 +192,7 @@ class ViewDataset(Dataset):
             if edited and local_labeler is None:
                 continue
 
-            image = decode_image(
-                resolve_path(self.root, row["relative_path"])
-            )
+            image = load_image(self.root, row)
 
             for j, view in enumerate(build_local_views(image)):
                 label = (
@@ -205,9 +220,7 @@ class ViewDataset(Dataset):
         record = self.records[index]
         row = self.rows[record["row_index"]]
 
-        image = decode_image(
-            resolve_path(self.root, row["relative_path"])
-        )
+        image = load_image(self.root, row)
 
         if record["view_type"] == "global":
             view = build_global_view(image)
@@ -242,9 +255,7 @@ def build_eval_samples(
         if row["split"] != split:
             continue
 
-        image = decode_image(
-            resolve_path(root, row["relative_path"])
-        )
+        image = load_image(root, row)
 
         samples.append(ImageViewsSample(
             image_id=row["image_id"],

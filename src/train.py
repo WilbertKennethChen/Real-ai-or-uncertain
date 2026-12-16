@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import json
 import logging
@@ -12,6 +13,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Sequence
 
+import numpy as np
 import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, Dataset
@@ -123,8 +125,9 @@ def build_synthetic_image_eval_samples(
 
 
 def seed_everything(seed: int) -> None:
-    """Set random seeds across Python and PyTorch for reproducible runs."""
+    """Set random seeds across Python, NumPy and PyTorch."""
     random.seed(seed)
+    np.random.seed(seed)
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
@@ -366,6 +369,7 @@ def train_stage1_head_only(
     history: list[dict[str, float | int]] = []
     start_time = time.perf_counter()
 
+    best_val_bal_acc, best_epoch, best_state = -1., 0, None
     for epoch in range(1, config.stage1_max_epochs + 1):
         train_loss = _train_one_epoch(model, loader, optimizer, criterion, device)
         val_bal_acc, _ = evaluate_images(
@@ -384,6 +388,9 @@ def train_stage1_head_only(
                 "val_balanced_accuracy": val_bal_acc,
             }
         )
+        if val_bal_acc > best_val_bal_acc:
+            best_val_bal_acc, best_epoch = val_bal_acc, epoch
+            best_state = copy.deepcopy(model.state_dict())
         logger.info(
             "[Stage 1] Epoch %d/%d | train_loss=%.4f | val_bal_acc=%.4f",
             epoch,
@@ -392,8 +399,13 @@ def train_stage1_head_only(
             val_bal_acc,
         )
 
+    if best_state is None:
+        raise ValueError("At least one head-only epoch is required")
+    model.load_state_dict(best_state)
     wall_clock_seconds = time.perf_counter() - start_time
     metrics = {
+        "best_epoch": best_epoch,
+        "best_val_balanced_accuracy": best_val_bal_acc,
         "epochs_trained": len(history),
         "wall_clock_seconds": round(wall_clock_seconds, 4),
         "final_train_loss": history[-1]["train_loss"] if history else None,
@@ -438,9 +450,13 @@ def train_stage2_partial_finetune(
     )
     criterion = nn.BCEWithLogitsLoss()
 
-    best_val_bal_acc = -1.0
+    # Stage 2 can degrade the best frozen head. Keep the pre-update model
+    # as epoch zero and use exactly the same validation set for both stages.
+    best_val_bal_acc, _ = evaluate_images(
+        model, val_samples, device=device, batch_size=config.batch_size
+    )
     best_epoch = 0
-    best_state_dict: dict[str, torch.Tensor] | None = None
+    best_state_dict = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
     epochs_without_improvement = 0
     history: list[dict[str, float | int]] = []
     start_time = time.perf_counter()
@@ -495,8 +511,9 @@ def train_stage2_partial_finetune(
             break
 
     wall_clock_seconds = time.perf_counter() - start_time
-    if best_state_dict is not None:
-        model.load_state_dict(best_state_dict)
+    model.load_state_dict(best_state_dict)
+    if best_epoch == 0:
+        model.freeze_for_head_only()
 
     metrics = {
         "epochs_trained": len(history),
@@ -511,7 +528,7 @@ def train_stage2_partial_finetune(
     }
     best_ckpt_path = Path(config.output_dir) / "best_model.pth"
     meta = save_checkpoint(
-        model, best_ckpt_path, config, metrics, stage="partial_finetune"
+        model, best_ckpt_path, config, metrics, stage=model.stage
     )
     return meta
 

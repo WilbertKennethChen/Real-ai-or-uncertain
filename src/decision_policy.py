@@ -40,6 +40,7 @@ def decide(
     *,
     short_side: int | None = None,
     known_out_of_scope: bool = False,
+    flat_map: bool = False,
     error: ErrorReason | None = None,
 ) -> PolicyResult:
     """Apply input overrides before using the inclusive score cutoffs."""
@@ -51,6 +52,8 @@ def decide(
         return PolicyResult("review", "known_out_of_scope", score)
     if short_side is not None and short_side < MIN_SHORT_SIDE:
         return PolicyResult("review", "low_resolution", score)
+    if flat_map:
+        return PolicyResult("review", "no_chroma_evidence", score)
     if score <= thresholds.t_pass:
         return PolicyResult("pass", "below_t_pass", score)
     if score >= thresholds.t_flag:

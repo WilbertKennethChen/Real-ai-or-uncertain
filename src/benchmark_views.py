@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from hashlib import sha256
@@ -138,6 +139,11 @@ def load_manifest(path: Path, data_root: Path, split: str) -> list[Submission]:
             image_path = (data_root / relative_path).resolve()
             if not image_path.is_relative_to(data_root):
                 raise ValueError(f"{image_id}: image path resolves outside the dataset root")
+            if path_column == "relative_path" and digest:
+                with image_path.open("rb") as f:
+                    actual = hashlib.file_digest(f, "sha256").hexdigest()
+                if actual != digest:
+                    raise ValueError(f"{image_id}: image digest mismatch")
             seen_ids.add(image_id)
             samples.append(Submission(image_id, image_path, {
                 "group_id": row["group_id"],

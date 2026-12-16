@@ -73,12 +73,15 @@ def decode_image(
             if getattr(image, "n_frames", 1) != 1 or getattr(image, "is_animated", False):
                 raise InvalidImage("Image must contain exactly one frame")
 
-            oriented = ImageOps.exif_transpose(image)
-            if "A" in oriented.getbands() or "transparency" in oriented.info:
-                rgba = oriented.convert("RGBA")
+            ImageOps.exif_transpose(image, in_place=True)
+            if "A" in image.getbands() or "transparency" in image.info:
+                rgba = image.convert("RGBA")
                 background = Image.new("RGBA", rgba.size, (*NEUTRAL_RGB, 255))
                 return Image.alpha_composite(background, rgba).convert("RGB")
-            return oriented.convert("RGB")
+            if image.mode == "RGB":
+                image.load()
+                return image
+            return image.convert("RGB")
     except (OSError, SyntaxError, Image.DecompressionBombError) as exc:
         raise InvalidImage("Could not decode a supported still image") from exc
 

@@ -36,7 +36,10 @@ class DetailModel:
         return float(logits[0, 0])
 
     def predict(self, source):
-        density = density_map(decode_image(source))
+        return self.predict_rgb(decode_image(source))
+
+    def predict_rgb(self, image):
+        density = density_map(image)
         logit = self.score_map(density)
         return {"model_version": self.version, "preprocessing": "chroma16_v1",
                 "logit": logit, "raw_score": sigmoid(logit), "calibrated": False,

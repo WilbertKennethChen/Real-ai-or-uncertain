@@ -3,6 +3,7 @@ import argparse
 import csv
 import hashlib
 import io
+import json
 import re
 import zipfile
 from collections import Counter
@@ -45,7 +46,11 @@ def select_pairs(rows, checks):
 def prepare(archive, destination):
     with zipfile.ZipFile(archive) as z, CHECKS.open(encoding="utf-8-sig") as checks:
         with z.open("reports/member2_final/approval_ready/manifest_with_audit.csv") as f:
-            inventory = list(csv.DictReader(io.TextIOWrapper(f, encoding="utf-8-sig")))
+            raw = f.read()
+            review = json.loads((ROOT / "scripts/scope_review.json").read_text())
+            if hashlib.sha256(raw).hexdigest() != review["inventory_sha256"]:
+                raise ValueError("Unexpected legacy development inventory")
+            inventory = list(csv.DictReader(io.StringIO(raw.decode("utf-8-sig"))))
         rows = select_pairs(inventory, csv.DictReader(checks))
         if Counter(r["split"] for r in rows) != {"train": 550, "val": 116}:
             raise ValueError("Unexpected development split counts")
