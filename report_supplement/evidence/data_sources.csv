@@ -1,0 +1,37 @@
+part,split,subtype,source,images
+camera,train,generated_photo,HDR+ scene generations,498
+camera,train,genuine_photo,HDR+ Burst,236
+camera,val,generated_photo,HDR+ scene generations,102
+camera,val,genuine_photo,HDR+ Burst,26
+mobile,train,genuine_photo,CLIC mobile,193
+mobile,val,genuine_photo,CLIC mobile,58
+private inventory,test,edited_document,Scam-AI/AIForge-Doc-v2,72
+private inventory,test,edited_photo,TGIF2,36
+private inventory,test,edited_photo,semi-truths/Semi-Truths,171
+private inventory,test,generated_document,34data/nano-receipts,76
+private inventory,test,generated_photo,OwensLab/CommunityForensics-Small,115
+private inventory,test,genuine_photo,Open Images,231
+private inventory,test,genuine_photo,TGIF2,36
+private inventory,test,genuine_photo,semi-truths/Semi-Truths,171
+private inventory,test,genuine_scan,FUNSD,17
+private inventory,test,genuine_scan,Scam-AI/AIForge-Doc-v2,116
+private inventory,train,edited_document,Scam-AI/AIForge-Doc-v2,348
+private inventory,train,edited_photo,TGIF2,159
+private inventory,train,edited_photo,semi-truths/Semi-Truths,525
+private inventory,train,generated_document,34data/nano-receipts,372
+private inventory,train,generated_photo,OwensLab/CommunityForensics-Small,455
+private inventory,train,genuine_photo,Open Images,1042
+private inventory,train,genuine_photo,TGIF2,159
+private inventory,train,genuine_photo,semi-truths/Semi-Truths,525
+private inventory,train,genuine_scan,FUNSD,87
+private inventory,train,genuine_scan,Scam-AI/AIForge-Doc-v2,554
+private inventory,val,edited_document,Scam-AI/AIForge-Doc-v2,73
+private inventory,val,edited_photo,TGIF2,33
+private inventory,val,edited_photo,semi-truths/Semi-Truths,90
+private inventory,val,generated_document,34data/nano-receipts,73
+private inventory,val,generated_photo,OwensLab/CommunityForensics-Small,96
+private inventory,val,genuine_photo,Open Images,232
+private inventory,val,genuine_photo,TGIF2,33
+private inventory,val,genuine_photo,semi-truths/Semi-Truths,90
+private inventory,val,genuine_scan,FUNSD,19
+private inventory,val,genuine_scan,Scam-AI/AIForge-Doc-v2,117

@@ -1,0 +1,14 @@
+cohort,stratum,label,n,mean_score,correct,local_higher,research_pass,research_review,research_flag,demo_replay_pass,demo_replay_review,demo_replay_flag
+internal,34data/nano-receipts,1,76,0.9998920626688632,76,5,0,0,76,0,0,76
+internal,FUNSD,0,17,0.019506189442190944,17,10,17,0,0,17,0,0
+internal,Open Images,0,231,0.05486707748282599,227,197,186,45,0,203,28,0
+internal,OwensLab/CommunityForensics-Small,1,115,0.9936978957740105,115,97,0,4,111,0,1,114
+internal,Scam-AI/AIForge-Doc-v2,0,116,0.1399521378953323,114,75,34,82,0,71,44,1
+internal,Scam-AI/AIForge-Doc-v2,1,72,0.9601926802584115,70,46,0,10,62,0,4,68
+internal,TGIF2,0,36,0.027951756001269666,36,25,33,3,0,34,2,0
+internal,TGIF2,1,36,0.9910449315303511,36,27,0,3,33,0,0,36
+internal,semi-truths/Semi-Truths,0,171,0.10219181598098563,164,149,107,63,1,138,32,1
+internal,semi-truths/Semi-Truths,1,171,0.9949542705978415,170,149,0,1,170,0,1,170
+fresh,DALL-E 3,1,86,0.4767136971011223,38,75,0,83,3,7,66,13
+fresh,Midjourney v5,1,114,0.9965984926987465,114,107,0,2,112,0,0,114
+fresh,RAISE-1K,0,200,0.8189693572443452,31,169,11,70,119,15,36,149

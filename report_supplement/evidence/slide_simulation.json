@@ -1,0 +1,24 @@
+{
+  "internal": {
+    "n": 1041,
+    "forced_errors": 16,
+    "referrals": 211,
+    "errors_referred": 15,
+    "exact_random_mean": 3.2430355427473585,
+    "simulated_random_mean": 3.2273999999999994,
+    "draws": 10000,
+    "seed": 42,
+    "ratio_to_simulated": 4.647704034207103
+  },
+  "fresh": {
+    "n": 400,
+    "forced_errors": 217,
+    "referrals": 155,
+    "errors_referred": 98,
+    "exact_random_mean": 84.0875,
+    "simulated_random_mean": 84.0623,
+    "draws": 10000,
+    "seed": 42,
+    "ratio_to_simulated": 1.165802030160964
+  }
+}

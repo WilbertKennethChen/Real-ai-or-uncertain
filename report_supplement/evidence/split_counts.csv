@@ -1,0 +1,7 @@
+subtype,train,validation,internal,fresh
+edited_document,348,73,72,0
+edited_photo,684,123,207,0
+generated_document,372,73,76,0
+generated_photo,953,198,115,200
+genuine_photo,2155,439,438,200
+genuine_scan,641,136,133,0

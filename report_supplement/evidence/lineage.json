@@ -1,0 +1,18 @@
+{
+  "pilot_train_ids": 550,
+  "pilot_id_matches_train": 548,
+  "pilot_hash_matches_train": 548,
+  "pilot_id_matches_val": 0,
+  "pilot_hash_matches_val": 0,
+  "pilot_id_matches_test": 0,
+  "pilot_hash_matches_test": 0,
+  "pilot_id_matches_external": 0,
+  "pilot_hash_matches_external": 0,
+  "raise_total": 209,
+  "raise_correct": 49,
+  "raise_off_lattice": 209,
+  "firefly_total": 209,
+  "firefly_correct": 1,
+  "firefly_off_lattice": 0,
+  "earlier_model_sha256": "1832f98f425b2b027e57febc2e64f2ac09a1a9bc2e8ed9c549d3cdee3147c9d7"
+}

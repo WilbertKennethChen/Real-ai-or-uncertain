@@ -1,0 +1,9 @@
+cohort,stratum,label,n,mean_score,correct,local_higher,research_pass,research_review,research_flag,demo_replay_pass,demo_replay_review,demo_replay_flag
+internal,edited_document,1,72,0.9601926802584115,70,46,0,10,62,0,4,68
+internal,edited_photo,1,207,0.9942743855426258,206,176,0,4,203,0,1,206
+internal,generated_document,1,76,0.9998920626688632,76,5,0,0,76,0,0,76
+internal,generated_photo,1,115,0.9936978957740105,115,97,0,4,111,0,1,114
+internal,genuine_photo,0,438,0.07113095581581519,427,371,326,111,1,375,62,1
+internal,genuine_scan,0,133,0.12455679110056987,131,85,51,82,0,88,44,1
+fresh,generated_photo,1,200,0.7730480305917681,152,182,0,85,115,7,66,127
+fresh,genuine_photo,0,200,0.8189693572443452,31,169,11,70,119,15,36,149

@@ -1,0 +1,13 @@
+cohort,policy,error_type,n,reviewed,forced,errors_referred,actual_remaining,random_expected_remaining,actual_minus_random
+internal,research,false_flag,1041,211,13,12,1,10.365033621517771,-9.365033621517771
+internal,research,ai_pass,1041,211,3,3,0,2.3919308357348705,-2.3919308357348705
+internal,research,all_errors,1041,211,16,15,1,12.756964457252641,-11.756964457252641
+internal,demo_replay,false_flag,1041,112,13,11,2,11.601344860710855,-9.601344860710855
+internal,demo_replay,ai_pass,1041,112,3,3,0,2.677233429394813,-2.677233429394813
+internal,demo_replay,all_errors,1041,112,16,14,2,14.278578290105667,-12.278578290105667
+fresh,research,false_flag,400,155,169,50,119,103.5125,15.487499999999997
+fresh,research,ai_pass,400,155,48,48,0,29.4,-29.4
+fresh,research,all_errors,400,155,217,98,119,132.9125,-13.912499999999994
+fresh,demo_replay,false_flag,400,102,169,20,149,125.905,23.095
+fresh,demo_replay,ai_pass,400,102,48,41,7,35.76,-28.759999999999998
+fresh,demo_replay,all_errors,400,102,217,61,156,161.665,-5.664999999999992

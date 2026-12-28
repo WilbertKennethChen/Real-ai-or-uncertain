@@ -1,0 +1,79 @@
+{
+  "policy_version": "screen-v2-a272124c3f40aa1d",
+  "advisory_only": true,
+  "thresholds": {
+    "pass": 0.07,
+    "flag": 0.96
+  },
+  "architecture": "MobileNetV3-Small",
+  "aggregation_rule": "max",
+  "preprocessing": {
+    "input_size": 224,
+    "max_local_side": 560,
+    "min_short_side": 128,
+    "max_patches": 9,
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "pad_rgb": [
+      128,
+      128,
+      128
+    ],
+    "feature_version": "native_rgb_v2",
+    "native_features": 147
+  },
+  "labels": {
+    "0": "genuine",
+    "1": "AI-generated or edited"
+  },
+  "artifacts": {
+    "64f1f81fc29d10142b41e85a3cd5bb22493e0b2524245cdbc70ae7e55f4bf602": {
+      "model_sha256": "64f1f81fc29d10142b41e85a3cd5bb22493e0b2524245cdbc70ae7e55f4bf602",
+      "variant": "fp32",
+      "feature_version": "native_rgb_v2",
+      "parent_sha256": "7869a33876f02735d8de7c85d4f839342e24d988aaa59d5cc2de164f7f195e45",
+      "development_sha256": "0fa3c2d1d7680da079234614ea163a8a7fe147757fda13137726f97f23cb872c",
+      "mobile_sha256": "167d99f182cd50ce3f69e62b6fffe79bb83b2a8064fdbda11f5b635d36ecac9e",
+      "camera_sha256": "329853f4261e6fc12ac7c824053d5062f29fdf27bedf39e06844e0ba94e32732",
+      "excluded_groups": [
+        "hdr_0132_20161016_151514_409",
+        "hdr_1125_20151225_165419_371"
+      ],
+      "selected_epoch": 16,
+      "seed": 42,
+      "conditions": [
+        "original",
+        "jpeg75",
+        "half_size",
+        "webp85"
+      ],
+      "training_images": 5153,
+      "validation_images": 1042,
+      "calibrator_a": 0.8251292572401094,
+      "calibrator_b": -0.2285866288848729,
+      "calibration_status": "calibrated",
+      "thresholds": {
+        "pass_score": 0.07,
+        "flag_score": 0.96
+      },
+      "name": "MobileNetV3-Small + native context (fp32)"
+    }
+  },
+  "binary_threshold": 0.5,
+  "calibration_data": "Grouped validation, all listed conditions",
+  "scope": "Research only. AI-assisted curation. No asset clearance or deployment approval.",
+  "calibration_selection": "supported fit and lower out-of-fold Brier than both baselines",
+  "validation_brier": {
+    "raw": 0.10559663911243271,
+    "prevalence_oof": 0.2473428601270368,
+    "platt_oof": 0.10481240030278356
+  }
+}

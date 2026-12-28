@@ -1,0 +1,43 @@
+cohort,condition,label,group,n,called_ai,pass,review,flag
+internal,original,0,all,571,13,377,193,1
+internal,original,0,genuine_photo,438,11,326,111,1
+internal,original,0,genuine_scan,133,2,51,82,0
+internal,original,1,all,470,467,0,18,452
+internal,original,1,edited_document,72,70,0,10,62
+internal,original,1,edited_photo,207,206,0,4,203
+internal,original,1,generated_document,76,76,0,0,76
+internal,original,1,generated_photo,115,115,0,4,111
+internal,jpeg95,0,all,571,22,304,265,2
+internal,jpeg95,0,genuine_photo,438,21,266,170,2
+internal,jpeg95,0,genuine_scan,133,1,38,95,0
+internal,jpeg95,1,all,470,84,177,283,10
+internal,jpeg95,1,edited_document,72,1,10,62,0
+internal,jpeg95,1,edited_photo,207,20,123,82,2
+internal,jpeg95,1,generated_document,76,27,9,64,3
+internal,jpeg95,1,generated_photo,115,36,35,75,5
+internal,jpeg75,0,all,571,40,145,425,1
+internal,jpeg75,0,genuine_photo,438,40,130,307,1
+internal,jpeg75,0,genuine_scan,133,0,15,118,0
+internal,jpeg75,1,all,470,197,8,444,18
+internal,jpeg75,1,edited_document,72,0,2,70,0
+internal,jpeg75,1,edited_photo,207,62,4,198,5
+internal,jpeg75,1,generated_document,76,73,0,67,9
+internal,jpeg75,1,generated_photo,115,62,2,109,4
+fresh,original,0,all,200,169,11,70,119
+fresh,original,0,genuine_photo,200,169,11,70,119
+fresh,original,1,DALL-E 3,86,38,0,83,3
+fresh,original,1,Midjourney v5,114,114,0,2,112
+fresh,original,1,all,200,152,0,85,115
+fresh,original,1,generated_photo,200,152,0,85,115
+fresh,jpeg95,0,all,200,1,194,6,0
+fresh,jpeg95,0,genuine_photo,200,1,194,6,0
+fresh,jpeg95,1,DALL-E 3,86,21,7,79,0
+fresh,jpeg95,1,Midjourney v5,114,30,35,77,2
+fresh,jpeg95,1,all,200,51,42,156,2
+fresh,jpeg95,1,generated_photo,200,51,42,156,2
+fresh,jpeg75,0,all,200,3,39,161,0
+fresh,jpeg75,0,genuine_photo,200,3,39,161,0
+fresh,jpeg75,1,DALL-E 3,86,53,0,86,0
+fresh,jpeg75,1,Midjourney v5,114,39,3,110,1
+fresh,jpeg75,1,all,200,92,3,196,1
+fresh,jpeg75,1,generated_photo,200,92,3,196,1

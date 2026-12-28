@@ -1,0 +1,234 @@
+{
+  "seed": 42,
+  "images": 4168,
+  "groups": 725,
+  "brier": {
+    "raw": 0.10559663911243271,
+    "prevalence_oof": 0.2473428601270368,
+    "platt_oof": 0.10481240030278356
+  },
+  "reliability": {
+    "raw": [
+      {
+        "lower": 0.0,
+        "upper": 0.1,
+        "count": 1134,
+        "mean_score": 0.03190550148664863,
+        "observed_fraction": 0.030864197530864196
+      },
+      {
+        "lower": 0.1,
+        "upper": 0.2,
+        "count": 441,
+        "mean_score": 0.14703671217678788,
+        "observed_fraction": 0.17687074829931973
+      },
+      {
+        "lower": 0.2,
+        "upper": 0.3,
+        "count": 339,
+        "mean_score": 0.25001261536131597,
+        "observed_fraction": 0.25073746312684364
+      },
+      {
+        "lower": 0.3,
+        "upper": 0.4,
+        "count": 239,
+        "mean_score": 0.3473378543802292,
+        "observed_fraction": 0.27615062761506276
+      },
+      {
+        "lower": 0.4,
+        "upper": 0.5,
+        "count": 236,
+        "mean_score": 0.4498077203503442,
+        "observed_fraction": 0.423728813559322
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.6,
+        "count": 228,
+        "mean_score": 0.5477919601646883,
+        "observed_fraction": 0.5087719298245614
+      },
+      {
+        "lower": 0.6,
+        "upper": 0.7,
+        "count": 152,
+        "mean_score": 0.6498305872203831,
+        "observed_fraction": 0.5592105263157895
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.8,
+        "count": 132,
+        "mean_score": 0.7501613539585869,
+        "observed_fraction": 0.6136363636363636
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "count": 138,
+        "mean_score": 0.8520471585859277,
+        "observed_fraction": 0.8623188405797102
+      },
+      {
+        "lower": 0.9,
+        "upper": 1.0,
+        "count": 1129,
+        "mean_score": 0.9902408828337282,
+        "observed_fraction": 0.9769707705934455
+      }
+    ],
+    "prevalence_oof": [
+      {
+        "lower": 0.0,
+        "upper": 0.1,
+        "count": 0,
+        "mean_score": null,
+        "observed_fraction": null
+      },
+      {
+        "lower": 0.1,
+        "upper": 0.2,
+        "count": 0,
+        "mean_score": null,
+        "observed_fraction": null
+      },
+      {
+        "lower": 0.2,
+        "upper": 0.3,
+        "count": 0,
+        "mean_score": null,
+        "observed_fraction": null
+      },
+      {
+        "lower": 0.3,
+        "upper": 0.4,
+        "count": 0,
+        "mean_score": null,
+        "observed_fraction": null
+      },
+      {
+        "lower": 0.4,
+        "upper": 0.5,
+        "count": 4168,
+        "mean_score": 0.44819996623178365,
+        "observed_fraction": 0.44817658349328215
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.6,
+        "count": 0,
+        "mean_score": null,
+        "observed_fraction": null
+      },
+      {
+        "lower": 0.6,
+        "upper": 0.7,
+        "count": 0,
+        "mean_score": null,
+        "observed_fraction": null
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.8,
+        "count": 0,
+        "mean_score": null,
+        "observed_fraction": null
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "count": 0,
+        "mean_score": null,
+        "observed_fraction": null
+      },
+      {
+        "lower": 0.9,
+        "upper": 1.0,
+        "count": 0,
+        "mean_score": null,
+        "observed_fraction": null
+      }
+    ],
+    "platt_oof": [
+      {
+        "lower": 0.0,
+        "upper": 0.1,
+        "count": 1053,
+        "mean_score": 0.03698393302052864,
+        "observed_fraction": 0.026590693257359924
+      },
+      {
+        "lower": 0.1,
+        "upper": 0.2,
+        "count": 520,
+        "mean_score": 0.14887956639765454,
+        "observed_fraction": 0.16346153846153846
+      },
+      {
+        "lower": 0.2,
+        "upper": 0.3,
+        "count": 399,
+        "mean_score": 0.24970591416354404,
+        "observed_fraction": 0.2606516290726817
+      },
+      {
+        "lower": 0.3,
+        "upper": 0.4,
+        "count": 291,
+        "mean_score": 0.3497122136017517,
+        "observed_fraction": 0.3161512027491409
+      },
+      {
+        "lower": 0.4,
+        "upper": 0.5,
+        "count": 289,
+        "mean_score": 0.4501384825654128,
+        "observed_fraction": 0.4740484429065744
+      },
+      {
+        "lower": 0.5,
+        "upper": 0.6,
+        "count": 191,
+        "mean_score": 0.5448740581166632,
+        "observed_fraction": 0.5445026178010471
+      },
+      {
+        "lower": 0.6,
+        "upper": 0.7,
+        "count": 138,
+        "mean_score": 0.6476462799446666,
+        "observed_fraction": 0.6159420289855072
+      },
+      {
+        "lower": 0.7,
+        "upper": 0.8,
+        "count": 129,
+        "mean_score": 0.7519751507460504,
+        "observed_fraction": 0.7984496124031008
+      },
+      {
+        "lower": 0.8,
+        "upper": 0.9,
+        "count": 122,
+        "mean_score": 0.8581648335163508,
+        "observed_fraction": 0.9098360655737705
+      },
+      {
+        "lower": 0.9,
+        "upper": 1.0,
+        "count": 1036,
+        "mean_score": 0.9894530783333833,
+        "observed_fraction": 0.9835907335907336
+      }
+    ]
+  },
+  "selected": {
+    "calibrator_a": 0.8251292572401094,
+    "calibrator_b": -0.2285866288848729,
+    "calibration_status": "calibrated"
+  },
+  "reason": "supported fit and lower out-of-fold Brier than both baselines"
+}

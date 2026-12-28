@@ -1,0 +1,5 @@
+cohort,views,n,forced_fp,forced_fn,balanced_accuracy_pct,referrals,genuine_flags,ai_passes,ai_flags,checked_if_all_flags_verified,random_expected_checked_at_same_referrals
+internal,global_with_native,1041,8,3,98.9803,174,1,0,446,621,569.6052
+internal,max_with_native,1041,13,3,98.5425,211,1,0,452,664,593.7089
+fresh,global_with_native,400,161,66,43.25,167,101,8,109,377,338.8375
+fresh,max_with_native,400,169,48,45.75,155,119,0,115,389,351.6125

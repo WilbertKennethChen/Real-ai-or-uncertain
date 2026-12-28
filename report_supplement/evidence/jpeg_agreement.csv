@@ -1,0 +1,3 @@
+cohort,n,matching_labels,genuine_rule_errors_corrected,max_original_score_drift,original_label_changes,original_action_changes
+internal,1041,999,28,0.0,0,0
+fresh,400,321,31,0.0,0,0

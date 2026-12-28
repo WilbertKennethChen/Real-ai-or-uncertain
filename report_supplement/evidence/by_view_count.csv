@@ -1,0 +1,7 @@
+cohort,stratum,label,n,mean_score,correct,local_higher,research_pass,research_review,research_flag,demo_replay_pass,demo_replay_review,demo_replay_flag
+internal,10,0,569,0.08377628983761909,556,454,375,193,1,461,106,2
+internal,10,1,468,0.9905705711247319,465,322,0,17,451,0,5,463
+internal,4,0,2,0.026351473048792894,2,2,2,0,0,2,0,0
+internal,4,1,2,0.8143491381997296,2,2,0,1,1,0,1,1
+fresh,10,0,200,0.8189693572443452,31,169,11,70,119,15,36,149
+fresh,10,1,200,0.7730480305917681,152,182,0,85,115,7,66,127

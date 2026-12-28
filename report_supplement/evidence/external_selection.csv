@@ -1,0 +1,9 @@
+item,count
+candidate pairs,245
+candidate DALL-E 3,123
+candidate Midjourney v5,122
+removed by scope,43
+removed by near match,2
+final DALL-E 3,86
+final Midjourney v5,114
+training scenes with two renderings,118
