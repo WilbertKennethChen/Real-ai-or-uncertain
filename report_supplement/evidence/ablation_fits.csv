@@ -1,0 +1,41 @@
+version,inputs,seed,epoch,test,genuine_correct,genuine,ai_correct,ai,balanced_accuracy
+A,Global RGB,42,9,internal,439,571,285,470,68.7605
+A,Global RGB,42,9,external,172,200,109,200,70.25
+A,Global RGB,43,10,internal,441,571,286,470,69.042
+A,Global RGB,43,10,external,173,200,107,200,70.0
+A,Global RGB,44,13,internal,436,571,286,470,68.6042
+A,Global RGB,44,13,external,174,200,107,200,70.25
+A,Global RGB,45,9,internal,435,571,286,470,68.5166
+A,Global RGB,45,9,external,173,200,108,200,70.25
+A,Global RGB,46,12,internal,438,571,288,470,68.9921
+A,Global RGB,46,12,external,173,200,110,200,70.75
+B,RGB with crops,42,7,internal,440,571,270,470,67.2523
+B,RGB with crops,42,7,external,136,200,174,200,77.5
+B,RGB with crops,43,7,internal,439,571,271,470,67.2711
+B,RGB with crops,43,7,external,141,200,169,200,77.5
+B,RGB with crops,44,18,internal,438,571,275,470,67.6091
+B,RGB with crops,44,18,external,141,200,177,200,79.5
+B,RGB with crops,45,12,internal,440,571,276,470,67.8906
+B,RGB with crops,45,12,external,140,200,174,200,78.5
+B,RGB with crops,46,12,internal,440,571,271,470,67.3587
+B,RGB with crops,46,12,external,140,200,176,200,79.0
+C,Native only,42,20,internal,561,571,469,470,99.018
+C,Native only,42,20,external,27,200,130,200,39.25
+C,Native only,43,8,internal,559,571,467,470,98.6301
+C,Native only,43,8,external,23,200,139,200,40.5
+C,Native only,44,6,internal,553,571,467,470,98.1047
+C,Native only,44,6,external,29,200,129,200,39.5
+C,Native only,45,22,internal,550,571,463,470,97.4164
+C,Native only,45,22,external,46,200,131,200,44.25
+C,Native only,46,5,internal,556,571,466,470,98.261
+C,Native only,46,5,external,43,200,142,200,46.25
+D,Full model,42,16,internal,558,571,467,470,98.5425
+D,Full model,42,16,external,31,200,152,200,45.75
+D,Full model,43,5,internal,554,571,465,470,97.9795
+D,Full model,43,5,external,50,200,130,200,45.0
+D,Full model,44,12,internal,557,571,465,470,98.2422
+D,Full model,44,12,external,33,200,165,200,49.5
+D,Full model,45,9,internal,559,571,467,470,98.6301
+D,Full model,45,9,external,19,200,146,200,41.25
+D,Full model,46,14,internal,551,571,469,470,98.1423
+D,Full model,46,14,external,24,200,162,200,46.5

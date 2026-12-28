@@ -53,7 +53,7 @@ It fits four versions of the classifier with the splits, loss and checkpoint rul
 | C | 147 native features | C − A compares representations |
 | D | RGB maximum plus the native term | D − B adds native information |
 
-By default it uses five seeds and writes totals to outputs/ablation/. Differences are paired on the same images, with 95% intervals from resampling whole groups. No results from this ablation are reported yet.
+By default it uses five seeds and writes totals to outputs/ablation/. Differences are paired on the same images, with 95% intervals from resampling whole groups. Results from 28 December 2026 are in evidence/ablation_fits.csv and evidence/ablation_differences.csv. Version D with seed 42 repeated the Screen v2 results exactly.
 
 The original test logs contain one saved score per image in internal/original.jsonl and fresh/original.jsonl under the revised output directory. Re-encoding requires the source images and matching manifests, native feature caches and policy. The lineage check also requires the previous diagnostic files, pilot metadata, mask-check records and the approved local candidate inventory for the audit. Access to these inputs is restricted. Individual images, IDs, private paths and scores are excluded from the supplement. No permission to redistribute is implied.
 

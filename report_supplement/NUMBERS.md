@@ -137,4 +137,14 @@ To rerun the model as well, use the scripts described in `analysis/README.md`. T
 | 7.1 | Cost comparison: 15.4875r − 29.40, break-even, extra cost at r = 2 | 15.4875, 29.40, 1.90, 1.58 | Arithmetic from Table 7 |
 | 7.1 | Photos staff would check: policy and random referral | 234, 389, 351.61 | Arithmetic from Tables 4 and 6 |
 | 7.2 | Model size, latency, memory and setup | 6.21, 52.37, 206.03, 313.39, 20, 120, 4, True | `reports/benchmark.json` |
+| 7.3, Table 16 | Version A, mean (standard deviation) over five seeds | 68.78 (0.23), 70.30 (0.27) | `report_supplement/evidence/ablation_fits.csv` |
+| 7.3, Table 16 | Version B, mean (standard deviation) over five seeds | 67.48 (0.27), 78.40 (0.89) | `report_supplement/evidence/ablation_fits.csv` |
+| 7.3, Table 16 | Version C, mean (standard deviation) over five seeds | 98.29 (0.60), 41.95 (3.13) | `report_supplement/evidence/ablation_fits.csv` |
+| 7.3, Table 16 | Version D, mean (standard deviation) over five seeds | 98.31 (0.27), 45.60 (2.97) | `report_supplement/evidence/ablation_fits.csv` |
+| Abstract, 7.3, 8 | B − A, internal and external | −1.31 [−3.35, 0.69], +8.10 [+3.40, +12.85] | `report_supplement/evidence/ablation_differences.csv` |
+| Abstract, 7.3, 8 | C − A, internal and external | +29.50 [+27.30, +31.70], −28.35 [−34.70, −22.10] | `report_supplement/evidence/ablation_differences.csv` |
+| Abstract, 7.3, 8 | D − B, internal and external | +30.83 [+28.50, +33.12], −32.80 [−38.05, −27.55] | `report_supplement/evidence/ablation_differences.csv` |
+| 7.3 | External genuine recall without and with native features, and B's false flags | 69.80%, 15.70%, 30.20% | `report_supplement/evidence/ablation_fits.csv` |
+| 7.3 | Internal AI recall of B | 58.00% | `report_supplement/evidence/ablation_fits.csv` |
+| 7.3 | Version D with seed 42 repeats the Screen v2 results | 558, 467, 31, 152, 16 | `report_supplement/evidence/ablation_fits.csv, reports/evaluation.json` |
 | 7, 8 | Planning targets (goals, not results) | 70%, 80%, 1%, 3 MB, 500 ms | `report_supplement/course/model_spec.md` |

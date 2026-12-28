@@ -52,6 +52,8 @@ The following aggregates are retrospective. They extend the primary original-fil
 |---|---|
 | data_sources.csv | Record counts by collection, split, subtype and source, from analysis/count_sources.py. |
 | external_selection.csv | External pairs before and after the scope and near-match checks, and the number of HDR+ training scenes with two renderings. From analysis/count_sources.py. |
+| ablation_fits.csv | Correct counts and balanced accuracy for each version, seed and test set, from scripts/four_way_ablation.py. |
+| ablation_differences.csv | Paired differences in percentage points, averaged over five seeds. Intervals resample whole groups 10,000 times. sd_over_seeds is the spread between seeds. |
 | slide_simulation.json | Forced errors reached by 10,000 random samples with seed 42, from scripts/compare_screen_review.py. The report uses the exact mean. |
 
 The planning targets come from course/model_spec.md, the team specification of 30 November 2026. They are goals, not results.

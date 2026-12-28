@@ -16,6 +16,7 @@ import re
 import sys
 from math import comb
 from pathlib import Path
+from statistics import fmean, stdev
 
 SUP = Path(__file__).resolve().parents[1]
 REPO = SUP.parent
@@ -422,6 +423,35 @@ check("7.1", "Photos staff would check: policy and random referral", "Arithmetic
 o = BENCH["conditions"]["original"]
 check("7.2", "Model size, latency, memory and setup", "reports/benchmark.json", ["6.21", "52.37", "206.03", "313.39", 20, 120, 4, True],
       [f"{BENCH['size_bytes'] / 1e6:.2f}", f"{o['p50_ms']:.2f}", f"{o['p95_ms']:.2f}", f"{o['peak_process_bytes'] / 1e6:.2f}", BENCH["warmup"], o["measured"], BENCH["threads"], "155H" in BENCH["cpu"]])
+AF, AD = EV + "ablation_fits.csv", EV + "ablation_differences.csv"
+
+
+def fits(version, test):
+    """Balanced accuracy per seed, then pooled genuine and AI recall."""
+    part = rows(AF, version=version, test=test)
+    scores = [50 * (int(r["genuine_correct"]) / int(r["genuine"]) + int(r["ai_correct"]) / int(r["ai"])) for r in part]
+    return scores, *(sum(int(r[k + "_correct"]) for r in part) / sum(int(r[k]) for r in part) for k in ("genuine", "ai"))
+
+
+T16 = {"A": ["68.78 (0.23)", "70.30 (0.27)"], "B": ["67.48 (0.27)", "78.40 (0.89)"], "C": ["98.29 (0.60)", "41.95 (3.13)"], "D": ["98.31 (0.27)", "45.60 (2.97)"]}
+for version, rep in T16.items():
+    check("7.3, Table 16", f"Version {version}, mean (standard deviation) over five seeds", AF, rep, [f"{fmean(b):.2f} ({stdev(b):.2f})" for b in (fits(version, t)[0] for t in ("internal", "external"))])
+for (x, y), rep in {("B", "A"): ["−1.31 [−3.35, 0.69]", "+8.10 [+3.40, +12.85]"], ("C", "A"): ["+29.50 [+27.30, +31.70]", "−28.35 [−34.70, −22.10]"], ("D", "B"): ["+30.83 [+28.50, +33.12]", "−32.80 [−38.05, −27.55]"]}.items():
+    out = []
+    for t in ("internal", "external"):
+        r = one(AD, comparison=f"{x} - {y}", test=t)
+        mean = fmean(fits(x, t)[0]) - fmean(fits(y, t)[0])
+        if abs(mean - float(r["difference"])) > 1e-4:
+            raise ValueError("Saved difference does not match the fits")
+        out.append(f"{signed(mean)} [{signed(float(r['lower95']))}, {signed(float(r['upper95']))}]".replace("[−3.35, +0.69]", "[−3.35, 0.69]"))
+    check("Abstract, 7.3, 8", f"{x} − {y}, internal and external", AD, rep, out)
+check("7.3", "External genuine recall without and with native features, and B's false flags", AF, ["69.80%", "15.70%", "30.20%"], [pct(fits("B", "external")[1]), pct(fits("D", "external")[1]), pct(1 - fits("B", "external")[1])])
+check("7.3", "Internal AI recall of B", AF, ["58.00%"], [pct(fits("B", "internal")[2])])
+same = [one(AF, version="D", seed="42", test=t) for t in ("internal", "external")]
+check("7.3", "Version D with seed 42 repeats the Screen v2 results", f"{AF}, {EVS}", [558, 467, 31, 152, 16],
+      [same[0]["genuine_correct"], same[0]["ai_correct"], same[1]["genuine_correct"], same[1]["ai_correct"], same[0]["epoch"]])
+if [int(same[i][k]) for i in (0, 1) for k in ("genuine_correct", "ai_correct")] != [CON[c][k] for c in NAME for k in ("tn", "tp")]:
+    raise ValueError("Version D with seed 42 does not match evaluation.json")
 SPEC = "report_supplement/course/model_spec.md"
 check("7, 8", "Planning targets (goals, not results)", SPEC, ["70%", "80%", "1%", "3 MB", "500 ms"],
       [*code(SPEC, r"Genuine submissions automatically passed \| >=(\d+%)"), *code(SPEC, r"Unseen-generator balanced accuracy[^|]+\| >=(\d+%)"),
