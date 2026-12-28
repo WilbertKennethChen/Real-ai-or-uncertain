@@ -14,7 +14,7 @@ To check the reported numbers, run this command from the repository root with Py
 python report_supplement/analysis/check_report_numbers.py
 ```
 
-The last line should read `132 of 132 claims match, covering 545 values.` The [checker](report_supplement/analysis/check_report_numbers.py) compares values recorded from the report with calculations from saved tables, configuration and source code. It does not rerun inference or verify the original image labels.
+The last line should read `142 of 142 claims match, covering 568 values.` The [checker](report_supplement/analysis/check_report_numbers.py) compares values recorded from the report with calculations from saved tables, configuration and source code. It does not rerun inference or verify the original image labels.
 
 | To inspect | Open |
 | --- | --- |
@@ -73,7 +73,7 @@ For the test suite, install the full dependencies in the same environment.
 
 - **Training and evaluation** require approved local images, manifests and feature caches. Follow the [preparation and training steps](models/screen/USAGE.md) and use new output directories. The [review replay](scripts/compare_screen_review.py) also needs the private per-image scores.
 - **Global view versus local crops** uses the trained model with native features in both conditions. The [recorded results](report_supplement/evidence/view_comparison.csv) show how taking the maximum over views changed predictions.
-- **Four-way ablation** compares global RGB, RGB with crops, native features alone and the combined model. With the training environment and authorized private inputs, run [`python -m scripts.four_way_ablation`](scripts/four_way_ablation.py). No four-way results are reported.
+- **Four-way ablation** compares global RGB, RGB with crops, native features alone and the combined model. With the training environment and authorized private inputs, run [`python -m scripts.four_way_ablation`](scripts/four_way_ablation.py). See the [recorded results](report_supplement/evidence/ablation_differences.csv).
 
 ## Source records
 
