@@ -1,8 +1,8 @@
 # Team guidebook · Screen v2
 
-NTHU CS4602 · Group 9 · Regular Track · main-v2
+NTHU CS4602 · Group 9 · Regular Track · `main`
 
-This working edition updates the November 30 planning guide for the model introduced in `7961380` and FrameCheck in `88de9b3`. Roles below identify technical responsibilities. Git history and actual experiment records establish individual contributions.
+The [report evidence](../report_supplement/NUMBERS.md) maps each numerical claim to its source. The [reproduction instructions](../README.md#final-report-and-reproducibility) explain which checks run without private data.
 
 ## The question for the presentation
 
