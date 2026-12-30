@@ -23,7 +23,7 @@ The last line should read `142 of 142 claims match, covering 568 values.` The [c
 | Analysis methods, data columns and plots | [Supplement](report_supplement/README.md) · [Evidence dictionary](report_supplement/evidence/README.md) · [Figures](report_supplement/figures/) |
 | Model and decision thresholds | [Screen v2 FP32](models/screen/screen.onnx) · [Frozen policy](models/screen/policy.json) · [Training and evaluation instructions](models/screen/USAGE.md) |
 
-The report identifies [commit `1790b9e`](https://github.com/WilbertKennethChen/Real-ai-or-uncertain/tree/1790b9e64c6f6540f836cec22dabc2b46c5767c2). Use `main` for the checker and supplement added afterward. The model, policy and evaluation results are unchanged.
+The report links to a fixed commit of this repository. That commit includes the evaluated model, the supplement and the checker.
 
 ## Results on original files
 
